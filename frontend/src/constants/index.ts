@@ -1,0 +1,71 @@
+// ─── App Constants ────────────────────────────────────────────────────────────
+
+export const APP_NAME = 'Dev Lithium Battery';
+export const APP_TAGLINE = 'Precision Engineering for the Modern World';
+export const APP_YEAR = new Date().getFullYear();
+
+export const ROUTES = {
+  HOME: '/',
+  PRODUCTS: '/products',
+  PRODUCT_DETAIL: '/products/:id',
+  ABOUT: '/about',
+  CONTACT: '/contact',
+  PARTNER: '/partner',
+  CUSTOM_BUILD: '/custom-build',
+  PRIVACY: '/privacy',
+} as const;
+
+export const NAV_LINKS = [
+  { label: 'Home', href: ROUTES.HOME },
+  { label: 'Products', href: ROUTES.PRODUCTS },
+  { label: 'Custom Builds', href: ROUTES.CUSTOM_BUILD },
+  { label: 'Partner With Us', href: ROUTES.PARTNER },
+  { label: 'About', href: ROUTES.ABOUT },
+] as const;
+
+export const FOOTER_LINKS = {
+  company: [
+    { label: 'Our Story', href: ROUTES.ABOUT },
+    { label: 'Contact Us', href: ROUTES.CONTACT },
+    { label: 'Partner With Us', href: ROUTES.PARTNER },
+  ],
+  support: [
+    { label: 'Technical Support', href: ROUTES.CONTACT },
+    { label: 'Custom Builds', href: ROUTES.CUSTOM_BUILD },
+    { label: 'Privacy Policy', href: ROUTES.PRIVACY },
+  ],
+} as const;
+
+export const PRODUCT_CATEGORIES = [
+  { value: 'all', label: 'All Products' },
+  { value: 'ebike', label: 'E-Bike Packs' },
+  { value: 'sprayer', label: 'Agricultural Sprayer' },
+  { value: 'inverter', label: 'Inverter Systems' },
+  { value: 'solar', label: 'Solar Storage' },
+  { value: 'custom', label: 'Custom Builds' },
+] as const;
+
+export const CHEMISTRY_OPTIONS = [
+  { value: 'LiFePO4', label: 'LiFePO4 (Lithium Iron Phosphate)' },
+  { value: 'NMC', label: 'NMC (Lithium Nickel Manganese Cobalt)' },
+  { value: 'LTO', label: 'LTO (Lithium Titanate)' },
+] as const;
+
+export const VOLUME_OPTIONS = [
+  { value: '1-10', label: '1 – 10 units' },
+  { value: '11-50', label: '11 – 50 units' },
+  { value: '51-200', label: '51 – 200 units' },
+  { value: '200+', label: '200+ units' },
+] as const;
+
+// Design tokens (mirror of Stitch design system)
+export const COLORS = {
+  primary: '#006d34',
+  primaryCta: '#00d26a',
+  background: '#f3fcef',
+  surface: '#ffffff',
+  onSurface: '#151e16',
+  secondary: '#565e74',
+  outline: '#6c7b6c',
+  error: '#ba1a1a',
+} as const;

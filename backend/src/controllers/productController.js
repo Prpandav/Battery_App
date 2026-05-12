@@ -42,4 +42,30 @@ const createProduct = async (req, res, next) => {
   }
 };
 
-module.exports = { getProducts, getProduct, createProduct };
+const { uploadImageBuffer } = require('../utils/cloudinary');
+
+/**
+ * POST /api/v1/products/upload-image (admin)
+ */
+const uploadProductImage = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No image file provided' });
+    }
+
+    const result = await uploadImageBuffer(req.file.buffer, req.file.mimetype);
+    
+    res.status(200).json({ 
+      success: true, 
+      data: {
+        url: result.secure_url,
+        publicId: result.public_id
+      },
+      message: 'Image uploaded successfully' 
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getProducts, getProduct, createProduct, uploadProductImage };

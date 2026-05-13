@@ -13,7 +13,12 @@ const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
 app.use(morgan('dev'));
-app.use(cors({ origin: true, credentials: true }));
+app.use(
+  cors({
+    origin: ["https://devlithiumbattry.vercel.app", "http://localhost:5173"],
+    credentials: true,
+  }),
+);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 

@@ -78,11 +78,20 @@ The frontend will be available at [http://localhost:5173](http://localhost:5173)
 
 ## Features
 
-- **Product Catalog:** Browse high-performance battery packs with real-time filtering.
+- **Product Catalog:** Browse high-performance battery packs with real-time filtering and debounced search inputs.
 - **Product Details:** Detailed specifications, BMS features, and application suitability.
 - **Custom Builds:** Dedicated multi-step form to request bespoke battery engineering.
 - **Wholesale Portal:** Partner inquiry forms for distributors and OEMs.
 - **Contact:** Direct communication pipeline to the engineering team.
+
+## Production Improvements & Security Hardening
+
+To ensure production-readiness, the following engineering enhancements were implemented:
+- **TypeScript Verification:** Integrated `tsc --noEmit` validation into the frontend build pipeline.
+- **API Security:** Enabled IP rate limiting via `express-rate-limit` on public contact/partnership endpoints and added strict regex email format validations at both schema and controller layers.
+- **Memory Optimization:** Refactored Cloudinary image uploads to use `streamifier` streams, preventing V8 heap memory spikes from base64 string allocations.
+- **Dynamic Image Support:** Hooked up dynamic rendering of product photos in both the catalog and product detail screens.
+- **Robust Route Handling:** Implemented database lookup by ID (`/products/id/:id`) to prevent pagination lookup crashes in the admin dashboard catalog list.
 
 ## License
 © 2026 Dev Lithium Battery. All rights reserved.

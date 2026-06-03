@@ -26,4 +26,36 @@ const getAllInquiries = async ({ type, status, page = 1, limit = 20 }) => {
   return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
 };
 
-module.exports = { submitInquiry, getAllInquiries };
+/**
+ * Get a single inquiry by ID (admin)
+ * @param {string} id - MongoDB ObjectId
+ */
+const getInquiryById = async (id) => {
+  const inquiry = await Inquiry.findById(id).lean();
+  if (!inquiry) throw Object.assign(new Error('Inquiry not found'), { statusCode: 404 });
+  return inquiry;
+};
+
+/**
+ * Update the status of an inquiry (admin)
+ * @param {string} id - MongoDB ObjectId
+ * @param {string} status - 'new' | 'in-progress' | 'resolved'
+ */
+const updateInquiryStatus = async (id, status) => {
+  const allowed = ['new', 'in-progress', 'resolved'];
+  if (!allowed.includes(status)) {
+    throw Object.assign(
+      new Error(`Invalid status. Must be one of: ${allowed.join(', ')}`),
+      { statusCode: 400 },
+    );
+  }
+  const inquiry = await Inquiry.findByIdAndUpdate(
+    id,
+    { $set: { status } },
+    { new: true, runValidators: true },
+  ).lean();
+  if (!inquiry) throw Object.assign(new Error('Inquiry not found'), { statusCode: 404 });
+  return inquiry;
+};
+
+module.exports = { submitInquiry, getAllInquiries, getInquiryById, updateInquiryStatus };

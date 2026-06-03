@@ -43,4 +43,49 @@ const createProduct = async (productData) => {
   return product.toObject();
 };
 
-module.exports = { getAllProducts, getProductBySlug, createProduct };
+/**
+ * Update an existing product by ID
+ * @param {string} id - MongoDB ObjectId
+ * @param {object} updateData - Fields to update
+ */
+const updateProduct = async (id, updateData) => {
+  const product = await Product.findByIdAndUpdate(
+    id,
+    { $set: updateData },
+    { new: true, runValidators: true },
+  ).lean();
+  if (!product) throw Object.assign(new Error('Product not found'), { statusCode: 404 });
+  return product;
+};
+
+/**
+ * Delete a product by ID.
+ * Returns the deleted document so the caller can clean up Cloudinary if needed.
+ * @param {string} id - MongoDB ObjectId
+ */
+const deleteProduct = async (id) => {
+  const product = await Product.findByIdAndDelete(id).lean();
+  if (!product) throw Object.assign(new Error('Product not found'), { statusCode: 404 });
+  return product;
+};
+
+/**
+ * Toggle the inStock status of a product
+ * @param {string} id - MongoDB ObjectId
+ */
+const toggleProductStock = async (id) => {
+  const product = await Product.findById(id);
+  if (!product) throw Object.assign(new Error('Product not found'), { statusCode: 404 });
+  product.inStock = !product.inStock;
+  await product.save();
+  return product.toObject();
+};
+
+module.exports = {
+  getAllProducts,
+  getProductBySlug,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  toggleProductStock,
+};

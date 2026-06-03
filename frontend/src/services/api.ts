@@ -11,7 +11,7 @@ const api = axios.create({
 // ─── Request Interceptor ──────────────────────────────────────────────────────
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('adminToken');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -20,14 +20,26 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
+
 // ─── Response Interceptor ─────────────────────────────────────────────────────
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Auto-logout on 401 — token expired or revoked
+    if (error.response?.status === 401) {
+      const isAdminRoute = window.location.pathname.startsWith('/admin');
+      if (isAdminRoute && window.location.pathname !== '/admin/login') {
+        localStorage.removeItem('adminToken');
+        window.location.href = '/admin/login';
+        return Promise.reject(new Error('Session expired. Please log in again.'));
+      }
+    }
+
     const message =
       error.response?.data?.message || error.message || 'Something went wrong';
     return Promise.reject(new Error(message));
   },
 );
+
 
 export default api;

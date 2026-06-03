@@ -1,12 +1,16 @@
 const express = require('express');
 const { getProducts, getProduct, createProduct, uploadProductImage } = require('../controllers/productController');
 const upload = require('../middleware/upload');
+const { protect, adminOnly } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
+// ─── Public routes ─────────────────────────────────────────────────────────────
 router.get('/', getProducts);
-router.post('/upload-image', upload.single('image'), uploadProductImage); // TODO: add admin auth middleware
 router.get('/:slug', getProduct);
-router.post('/', createProduct); // TODO: add admin auth middleware
+
+// ─── Admin-only routes ─────────────────────────────────────────────────────────
+router.post('/upload-image', protect, adminOnly, upload.single('image'), uploadProductImage);
+router.post('/', protect, adminOnly, createProduct);
 
 module.exports = router;

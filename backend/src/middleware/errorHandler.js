@@ -26,7 +26,17 @@ const errorHandler = (err, req, res, _next) => {
     return res.status(400).json({ success: false, message: 'Invalid ID format' });
   }
 
-  // Not found
+  // JWT errors (handled by authMiddleware, but catch here as a safety net)
+  if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
+    return res.status(401).json({ success: false, message: 'Unauthorized: Invalid or expired token' });
+  }
+
+  // Errors from services that set a specific HTTP status code
+  if (err.statusCode) {
+    return res.status(err.statusCode).json({ success: false, message: err.message });
+  }
+
+  // Not found (legacy — prefer err.statusCode going forward)
   if (err.message === 'Product not found') {
     return res.status(404).json({ success: false, message: err.message });
   }
@@ -39,3 +49,4 @@ const errorHandler = (err, req, res, _next) => {
 };
 
 module.exports = errorHandler;
+

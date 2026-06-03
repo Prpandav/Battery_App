@@ -90,3 +90,49 @@ export interface FilterState {
   category: ProductCategory | 'all';
   search: string;
 }
+
+// ─── Admin Types ──────────────────────────────────────────────────────────────
+export interface Admin {
+  _id: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'superadmin';
+  lastLogin?: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type InquiryStatus = 'new' | 'in-progress' | 'resolved';
+
+export interface Inquiry {
+  _id: string;
+  type: 'contact' | 'partner' | 'custom-build';
+  name: string;
+  email: string;
+  phone?: string;
+  data: Record<string, unknown>;
+  status: InquiryStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminLoginForm {
+  email: string;
+  password: string;
+}
+
+export interface DashboardStats {
+  products: {
+    total: number;
+    outOfStock: number;
+    byCategory: Record<string, number>;
+  };
+  inquiries: {
+    total: number;
+    new: number;
+    inProgress: number;
+    resolved: number;
+    byType: Record<string, number>;
+  };
+}

@@ -13,6 +13,13 @@ export const ROUTES = {
   PARTNER: '/partner',
   CUSTOM_BUILD: '/custom-build',
   PRIVACY: '/privacy',
+  // Admin
+  ADMIN_LOGIN: '/admin/login',
+  ADMIN_DASHBOARD: '/admin',
+  ADMIN_PRODUCTS: '/admin/products',
+  ADMIN_PRODUCT_NEW: '/admin/products/new',
+  ADMIN_PRODUCT_EDIT: '/admin/products/:id/edit',
+  ADMIN_INQUIRIES: '/admin/inquiries',
 } as const;
 
 export const NAV_LINKS = [

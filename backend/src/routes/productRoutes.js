@@ -1,5 +1,5 @@
 const express = require('express');
-const { getProducts, getProduct, createProduct, uploadProductImage } = require('../controllers/productController');
+const { getProducts, getProduct, getProductById, createProduct, uploadProductImage } = require('../controllers/productController');
 const upload = require('../middleware/upload');
 const { protect, adminOnly } = require('../middleware/authMiddleware');
 
@@ -7,6 +7,7 @@ const router = express.Router();
 
 // ─── Public routes ─────────────────────────────────────────────────────────────
 router.get('/', getProducts);
+router.get('/id/:id', getProductById);
 router.get('/:slug', getProduct);
 
 // ─── Admin-only routes ─────────────────────────────────────────────────────────

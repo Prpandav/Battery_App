@@ -1,17 +1,15 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, ArrowRight, Download } from 'lucide-react';
 import { useProducts } from '../hooks/useProducts';
 import { PageSpinner } from '../components/ui/Spinner';
-import { ErrorMessage } from '../components/ui/ErrorMessage';
 import { Badge } from '../components/ui/Badge';
 import { Card, CardBody } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
 import { PRODUCT_CATEGORIES } from '../constants';
-import type { FilterState, ProductCategory } from '../types';
+import type { FilterState, ProductCategory, Product } from '../types';
 
 // ─── Mock Seed Data (used when API is unavailable) ────────────────────────────
-const MOCK_PRODUCTS = [
+const MOCK_PRODUCTS: Product[] = [
   {
     _id: '1',
     name: '12V 12Ah Sprayer Battery',
@@ -62,17 +60,27 @@ const MOCK_PRODUCTS = [
 export default function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   const filters: FilterState = {
     category: (searchParams.get('category') as ProductCategory) || 'all',
-    search: searchInput,
+    search: debouncedSearch,
   };
 
   const { products: apiProducts, isLoading, error } = useProducts(filters);
   // Fallback to mock data when API is offline
-  const products = apiProducts.length > 0 ? apiProducts : MOCK_PRODUCTS;
+  const products = error ? MOCK_PRODUCTS : apiProducts;
 
   const filtered = useMemo(() => {
+    if (!error) return products; // API already handled the filtering
+
     let list = products;
     if (filters.category !== 'all') list = list.filter((p) => p.category === filters.category);
     if (filters.search) {
@@ -80,7 +88,7 @@ export default function CatalogPage() {
       list = list.filter((p) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q));
     }
     return list;
-  }, [products, filters.category, filters.search]);
+  }, [products, filters.category, filters.search, error]);
 
   const handleCategoryChange = (cat: string) => {
     setSearchParams(cat !== 'all' ? { category: cat } : {});
@@ -160,9 +168,17 @@ export default function CatalogPage() {
         {filtered.map((product) => (
           <Link to={`/products/${product.slug}`} key={product._id} className="group block">
             <Card hover>
-              {/* Image placeholder */}
-              <div className="h-44 bg-gradient-to-br from-[#e7f1e4] to-[#dce5d9] flex items-center justify-center">
-                <span className="text-5xl">🔋</span>
+              {/* Product Image */}
+              <div className="h-44 bg-gradient-to-br from-[#e7f1e4] to-[#dce5d9] flex items-center justify-center overflow-hidden">
+                {product.imageUrl ? (
+                  <img
+                    src={product.imageUrl}
+                    alt={product.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  <span className="text-5xl">🔋</span>
+                )}
               </div>
               <CardBody>
                 <div className="flex items-center gap-2 mb-2">

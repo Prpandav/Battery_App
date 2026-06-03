@@ -39,15 +39,6 @@ export default function AdminInquiriesPage() {
     }
   };
 
-  const getStatusBadgeVariant = (status: string) => {
-    switch (status) {
-      case 'new': return 'warning';
-      case 'in-progress': return 'primary';
-      case 'resolved': return 'success';
-      default: return 'default';
-    }
-  };
-
   return (
     <AdminLayout>
       <div className="mb-6">

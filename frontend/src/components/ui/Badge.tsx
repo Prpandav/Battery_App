@@ -1,6 +1,17 @@
 import { cn } from '../../utils';
 
-type BadgeVariant = 'green' | 'blue' | 'amber' | 'red' | 'gray';
+type BadgeVariant =
+  | 'green'
+  | 'blue'
+  | 'amber'
+  | 'red'
+  | 'gray'
+  | 'success'
+  | 'danger'
+  | 'warning'
+  | 'primary'
+  | 'outline'
+  | 'default';
 
 interface BadgeProps {
   variant?: BadgeVariant;
@@ -15,6 +26,12 @@ const variantMap: Record<BadgeVariant, string> = {
   amber: 'bg-amber-50 text-amber-700 border-amber-200',
   red: 'bg-[#ffdad6] text-[#93000a] border-[#ffdad6]',
   gray: 'bg-[#dce5d9] text-[#3c4a3d] border-[#bbcbba]',
+  success: 'bg-[#e7f1e4] text-[#006d34] border-[#bbcbba]',
+  danger: 'bg-[#ffdad6] text-[#93000a] border-[#ffdad6]',
+  warning: 'bg-amber-50 text-amber-700 border-amber-200',
+  primary: 'bg-[#dae2fd] text-[#3f465c] border-[#bec6e0]',
+  outline: 'border border-[#bbcbba] text-[#3c4a3d] bg-transparent',
+  default: 'bg-[#dce5d9] text-[#3c4a3d] border-[#bbcbba]',
 };
 
 const dotMap: Record<BadgeVariant, string> = {
@@ -23,6 +40,12 @@ const dotMap: Record<BadgeVariant, string> = {
   amber: 'bg-amber-500',
   red: 'bg-[#ba1a1a]',
   gray: 'bg-[#6c7b6c]',
+  success: 'bg-[#00d26a]',
+  danger: 'bg-[#ba1a1a]',
+  warning: 'bg-amber-500',
+  primary: 'bg-[#565e74]',
+  outline: 'bg-[#6c7b6c]',
+  default: 'bg-[#6c7b6c]',
 };
 
 export function Badge({ variant = 'green', children, dot = false, className }: BadgeProps) {

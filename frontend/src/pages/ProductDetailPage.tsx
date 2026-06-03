@@ -2,7 +2,6 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, MessageSquare, Zap } from 'lucide-react';
 import { useProduct } from '../hooks/useProducts';
 import { PageSpinner } from '../components/ui/Spinner';
-import { ErrorMessage } from '../components/ui/ErrorMessage';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import type { Product } from '../types';
@@ -76,8 +75,16 @@ export default function ProductDetailPage() {
       {/* Hero Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-14">
         {/* Product Image */}
-        <div className="flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#e7f1e4] to-[#dce5d9] h-80 lg:h-auto min-h-[320px]">
-          <span className="text-8xl">🔋</span>
+        <div className="flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#e7f1e4] to-[#dce5d9] h-80 lg:h-auto min-h-[320px] overflow-hidden">
+          {product.imageUrl ? (
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span className="text-8xl">🔋</span>
+          )}
         </div>
 
         {/* Info */}

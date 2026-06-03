@@ -81,9 +81,19 @@ const toggleProductStock = async (id) => {
   return product.toObject();
 };
 
+/**
+ * Get a single product by ID
+ */
+const getProductById = async (id) => {
+  const product = await Product.findById(id).populate('relatedProducts', 'name slug tagline').lean();
+  if (!product) throw Object.assign(new Error('Product not found'), { statusCode: 404 });
+  return product;
+};
+
 module.exports = {
   getAllProducts,
   getProductBySlug,
+  getProductById,
   createProduct,
   updateProduct,
   deleteProduct,

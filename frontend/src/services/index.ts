@@ -22,6 +22,11 @@ export const productService = {
     const res = await api.get<ApiResponse<Product>>(`/products/${slug}`);
     return res.data;
   },
+
+  getById: async (id: string): Promise<ApiResponse<Product>> => {
+    const res = await api.get<ApiResponse<Product>>(`/products/id/${id}`);
+    return res.data;
+  },
 };
 
 // ─── Contact ──────────────────────────────────────────────────────────────────

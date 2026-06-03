@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const adminSchema = new mongoose.Schema(
   {
     name: {
@@ -14,6 +16,10 @@ const adminSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      validate: {
+        validator: (v) => emailRegex.test(v),
+        message: (props) => `${props.value} is not a valid email address!`,
+      },
     },
     passwordHash: {
       type: String,

@@ -17,7 +17,7 @@ const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 app.use(morgan('dev'));
 app.use(
   cors({
-    origin: ["https://devlithiumbattry.vercel.app", "http://localhost:5173"],
+    origin: [CLIENT_URL, 'http://localhost:5173'],
     credentials: true,
   }),
 );

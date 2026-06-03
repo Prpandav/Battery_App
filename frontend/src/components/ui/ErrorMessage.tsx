@@ -1,13 +1,15 @@
 import { AlertTriangle } from 'lucide-react';
+import { cn } from '../../utils';
 
 interface ErrorMessageProps {
   message: string;
   onRetry?: () => void;
+  className?: string;
 }
 
-export function ErrorMessage({ message, onRetry }: ErrorMessageProps) {
+export function ErrorMessage({ message, onRetry, className }: ErrorMessageProps) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[30vh] gap-4 text-center px-4">
+    <div className={cn("flex flex-col items-center justify-center min-h-[30vh] gap-4 text-center px-4", className)}>
       <div className="flex items-center justify-center w-14 h-14 rounded-full bg-[#ffdad6]">
         <AlertTriangle className="w-7 h-7 text-[#ba1a1a]" />
       </div>

@@ -36,5 +36,6 @@ const productSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 productSchema.index({ category: 1 });
+productSchema.index({ name: 'text', tagline: 'text', description: 'text' });
 
 module.exports = mongoose.model('Product', productSchema);

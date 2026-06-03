@@ -1,4 +1,5 @@
 const cloudinary = require('cloudinary').v2;
+const streamifier = require('streamifier');
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -7,18 +8,19 @@ cloudinary.config({
 });
 
 /**
- * Upload an image buffer to Cloudinary using base64
+ * Upload an image buffer to Cloudinary using streams (memory-efficient)
  */
 const uploadImageBuffer = async (buffer, mimetype, folder = 'dev_lithium/products') => {
   return new Promise((resolve, reject) => {
-    // Convert buffer to Base64 string
-    const b64 = Buffer.from(buffer).toString('base64');
-    const dataURI = `data:${mimetype};base64,${b64}`;
+    const uploadStream = cloudinary.uploader.upload_stream(
+      { folder },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      }
+    );
 
-    cloudinary.uploader.upload(dataURI, { folder }, (error, result) => {
-      if (error) return reject(error);
-      resolve(result);
-    });
+    streamifier.createReadStream(buffer).pipe(uploadStream);
   });
 };
 

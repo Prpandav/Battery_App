@@ -68,4 +68,16 @@ const uploadProductImage = async (req, res, next) => {
   }
 };
 
-module.exports = { getProducts, getProduct, createProduct, uploadProductImage };
+/**
+ * GET /api/v1/products/id/:id
+ */
+const getProductById = async (req, res, next) => {
+  try {
+    const data = await productService.getProductById(req.params.id);
+    res.json({ success: true, data, message: 'Product fetched successfully' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getProducts, getProduct, getProductById, createProduct, uploadProductImage };

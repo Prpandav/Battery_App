@@ -4,7 +4,7 @@ import type { DashboardStats } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { PageSpinner } from '../../components/ui/Spinner';
 import { ErrorMessage } from '../../components/ui/ErrorMessage';
-import { Package, MessageSquare, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { Package, MessageSquare, AlertTriangle, Clock } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 
 export default function AdminDashboardPage() {

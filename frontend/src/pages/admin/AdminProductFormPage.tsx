@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { adminProductService } from '../../services/adminService';
-import { productService } from '../../services';
 import type { Product, ProductCategory } from '../../types';
 import { ROUTES, PRODUCT_CATEGORIES } from '../../constants';
 import { AdminLayout } from '../../components/admin/AdminLayout';
@@ -11,13 +10,16 @@ import { Card } from '../../components/ui/Card';
 import { ErrorMessage } from '../../components/ui/ErrorMessage';
 import { PageSpinner } from '../../components/ui/Spinner';
 import { ArrowLeft, Upload, Trash2, Plus } from 'lucide-react';
+import { useProductById } from '../../hooks/useProducts';
 
 export default function AdminProductFormPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isEditing = !!id;
 
-  const [isLoading, setIsLoading] = useState(isEditing);
+  const { product, isLoading: isProductLoading, error: productFetchError } = useProductById(id || '');
+
+  const isLoading = isEditing ? isProductLoading : false;
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState('');
@@ -51,30 +53,13 @@ export default function AdminProductFormPage() {
   const [applications, setApplications] = useState(['']);
 
   useEffect(() => {
-    if (isEditing && id) {
-      // We don't have a getById in productService, so we fetch all and find, 
-      // or we use getBySlug if we pass slug. Wait, id is used in the route.
-      // We can fetch by slug if we change route or use API. Let's fetch all and filter for now
-      // or use admin API if we had getById. Let's use public getBySlug but we need slug.
-      // Wait! We can add a simple getById to the public API or admin API.
-      // Since we don't have a dedicated getProductById endpoint yet, let's fetch all and find.
-      // Or we can assume the id route is actually passing slug? No, the route says :id.
-      // Actually, if we look at the list, edit link is /admin/products/:id/edit.
-      // A quick way is to fetch all and find the one with this ID.
-      setIsLoading(true);
-      productService.getAll('all')
-        .then((res) => {
-          const product = res.data.find(p => p._id === id);
-          if (product) {
-            populateForm(product);
-          } else {
-            setError('Product not found');
-          }
-        })
-        .catch((err) => setError(err.message))
-        .finally(() => setIsLoading(false));
+    if (isEditing && product) {
+      populateForm(product);
     }
-  }, [id, isEditing]);
+    if (isEditing && productFetchError) {
+      setError(productFetchError);
+    }
+  }, [id, isEditing, product, productFetchError]);
 
   const populateForm = (product: Product) => {
     setName(product.name);
@@ -330,7 +315,7 @@ export default function AdminProductFormPage() {
         </Card>
 
         <div className="flex justify-end gap-4 pt-4">
-          <Button type="button" variant="outline" onClick={() => navigate(ROUTES.ADMIN_PRODUCTS)}>
+          <Button type="button" variant="secondary" onClick={() => navigate(ROUTES.ADMIN_PRODUCTS)}>
             Cancel
           </Button>
           <Button type="submit" isLoading={isSaving} disabled={isUploading}>

@@ -1,4 +1,5 @@
 import type { ClassValue } from 'clsx';
+import { WHATSAPP_CONFIG } from '../constants';
 
 /**
  * Conditionally joins class names (no external dep needed for simple use)
@@ -35,3 +36,12 @@ export function truncate(text: string, maxLength: number): string {
 export function scrollToTop(): void {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+/**
+ * Generate a WhatsApp Click-to-Chat URL with a pre-filled message
+ */
+export function getWhatsAppLink(message: string = WHATSAPP_CONFIG.defaultMessage): string {
+  const cleanPhone = WHATSAPP_CONFIG.number.replace(/\D/g, '');
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+

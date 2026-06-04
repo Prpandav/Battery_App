@@ -76,3 +76,9 @@ export const COLORS = {
   outline: '#6c7b6c',
   error: '#ba1a1a',
 } as const;
+
+export const WHATSAPP_CONFIG = {
+  number: '+91 72290 59071',
+  defaultMessage: 'Hello! I would like to inquire about your lithium battery products.',
+} as const;
+

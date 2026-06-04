@@ -38,6 +38,48 @@ const getDashboardStats = async (req, res, next) => {
       { $group: { _id: '$category', count: { $sum: 1 } } },
     ]);
 
+    // 7-day timeline aggregation
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6); // Includes today and previous 6 days
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+
+    const timelineData = await Inquiry.aggregate([
+      {
+        $match: {
+          createdAt: { $gte: sevenDaysAgo },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
+          },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    // Generate consecutive 7 days to fill potential holes
+    const timeline = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split('T')[0];
+      const match = timelineData.find((t) => t._id === dateStr);
+      timeline.push({
+        date: dateStr,
+        label: d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+        count: match ? match.count : 0,
+      });
+    }
+
+    // Fetch the 5 most recent inquiries
+    const recentInquiries = await Inquiry.find()
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .lean();
+
     res.json({
       success: true,
       data: {
@@ -59,9 +101,62 @@ const getDashboardStats = async (req, res, next) => {
             return acc;
           }, {}),
         },
+        timeline,
+        recentInquiries,
       },
       message: 'Dashboard stats fetched successfully',
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * GET /api/v1/admin/inquiries/export
+ * Exports filtered inquiries as a CSV document
+ */
+const exportInquiriesCSV = async (req, res, next) => {
+  try {
+    const { type, status } = req.query;
+    const query = {};
+    if (type) query.type = type;
+    if (status) query.status = status;
+
+    const inquiries = await Inquiry.find(query).sort({ createdAt: -1 }).lean();
+
+    // CSV Header row
+    let csvContent = 'ID,Date,Type,Status,Name,Email,Phone,Custom Details\n';
+
+    // Helper to sanitize CSV field
+    const escapeCSV = (val) => {
+      if (val === undefined || val === null) return '""';
+      const strVal = String(val);
+      return `"${strVal.replace(/"/g, '""')}"`;
+    };
+
+    inquiries.forEach((inq) => {
+      const id = inq._id.toString();
+      const date = inq.createdAt ? new Date(inq.createdAt).toISOString() : '';
+      const typeStr = inq.type || '';
+      const statusStr = inq.status || '';
+      const name = inq.name || '';
+      const email = inq.email || '';
+      const phone = inq.phone || '';
+
+      // Format custom fields nicely as key-value lines
+      let dataDetails = '';
+      if (inq.data) {
+        dataDetails = Object.entries(inq.data)
+          .map(([k, v]) => `${k.replace(/([A-Z])/g, ' $1').trim()}: ${v}`)
+          .join('\n');
+      }
+
+      csvContent += `${escapeCSV(id)},${escapeCSV(date)},${escapeCSV(typeStr)},${escapeCSV(statusStr)},${escapeCSV(name)},${escapeCSV(email)},${escapeCSV(phone)},${escapeCSV(dataDetails)}\n`;
+    });
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename=inquiries-export.csv');
+    return res.status(200).send(csvContent);
   } catch (err) {
     next(err);
   }
@@ -193,4 +288,5 @@ module.exports = {
   updateProduct,
   deleteProduct,
   toggleProductStock,
+  exportInquiriesCSV,
 };

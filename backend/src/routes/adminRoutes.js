@@ -8,6 +8,7 @@ const {
   updateProduct,
   deleteProduct,
   toggleProductStock,
+  exportInquiriesCSV,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -20,7 +21,9 @@ router.get('/stats', getDashboardStats);
 
 // ─── Inquiry Management ────────────────────────────────────────────────────────
 router.get('/inquiries', getInquiries);
+router.get('/inquiries/export', exportInquiriesCSV);
 router.get('/inquiries/:id', getInquiry);
+
 router.patch('/inquiries/:id/status', updateInquiryStatus);
 
 // ─── Product Management ────────────────────────────────────────────────────────

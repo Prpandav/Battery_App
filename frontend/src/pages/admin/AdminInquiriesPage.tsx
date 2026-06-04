@@ -6,7 +6,7 @@ import { Badge } from '../../components/ui/Badge';
 import { PageSpinner } from '../../components/ui/Spinner';
 import { ErrorMessage } from '../../components/ui/ErrorMessage';
 import { Card } from '../../components/ui/Card';
-import { Filter, Calendar } from 'lucide-react';
+import { Filter, Calendar, Download } from 'lucide-react';
 
 export default function AdminInquiriesPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
@@ -14,6 +14,7 @@ export default function AdminInquiriesPage() {
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState<InquiryStatus | ''>('');
   const [typeFilter, setTypeFilter] = useState<string>('');
+  const [isExporting, setIsExporting] = useState(false);
 
   const fetchInquiries = () => {
     setIsLoading(true);
@@ -39,11 +40,43 @@ export default function AdminInquiriesPage() {
     }
   };
 
+  const handleExportCSV = async () => {
+    try {
+      setIsExporting(true);
+      const blob = await adminInquiryService.exportCSV({
+        status: statusFilter || undefined,
+        type: typeFilter || undefined,
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `inquiries-export-${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err: any) {
+      alert(err.message || 'Failed to export CSV');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <AdminLayout>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Inquiries</h1>
-        <p className="text-gray-500 mt-1">Manage customer contacts and custom build requests</p>
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Inquiries</h1>
+          <p className="text-gray-500 mt-1">Manage customer contacts and custom build requests</p>
+        </div>
+        <button
+          onClick={handleExportCSV}
+          disabled={isExporting || inquiries.length === 0}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-[#6c7b6c] text-[#151e16] bg-white hover:bg-[#f3fcef] active:scale-[0.98] font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#006d34] disabled:opacity-50 disabled:cursor-not-allowed text-sm shadow-sm"
+        >
+          <Download size={16} />
+          {isExporting ? 'Exporting...' : 'Export Leads (CSV)'}
+        </button>
       </div>
 
       <Card className="p-4 mb-6 flex flex-wrap gap-4 items-center bg-white">

@@ -4,8 +4,10 @@ import type { DashboardStats } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { PageSpinner } from '../../components/ui/Spinner';
 import { ErrorMessage } from '../../components/ui/ErrorMessage';
-import { Package, MessageSquare, AlertTriangle, Clock } from 'lucide-react';
+import { Package, MessageSquare, AlertTriangle, Clock, Calendar, TrendingUp, ArrowRight, User } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { Link } from 'react-router-dom';
+import { Badge } from '../../components/ui/Badge';
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -24,62 +26,239 @@ export default function AdminDashboardPage() {
   if (error) return <AdminLayout><ErrorMessage message={error} /></AdminLayout>;
   if (!stats) return null;
 
+  // Max value calculation for chart scaling (minimum ceiling of 5 to avoid zero division)
+  const maxInquiryCount = Math.max(...(stats.timeline || []).map((t) => t.count), 5);
+  const totalInquiries = stats.inquiries.total;
+  const contactCount = stats.inquiries.byType['contact'] || 0;
+  const partnerCount = stats.inquiries.byType['partner'] || 0;
+  const customCount = stats.inquiries.byType['custom-build'] || 0;
+
+  const contactPercent = totalInquiries === 0 ? 0 : Math.round((contactCount / totalInquiries) * 100);
+  const partnerPercent = totalInquiries === 0 ? 0 : Math.round((partnerCount / totalInquiries) * 100);
+  const customPercent = totalInquiries === 0 ? 0 : Math.round((customCount / totalInquiries) * 100);
+
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className="space-y-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
-          <p className="text-gray-500 mt-1">Here's what's happening today.</p>
+          <h1 className="text-3xl font-bold text-gray-900">Dashboard Overview</h1>
+          <p className="text-gray-500 mt-1.5 text-sm">Lithium battery business overview and inquiry stats.</p>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <StatCard
             title="Total Products"
             value={stats.products.total}
             icon={Package}
-            color="bg-blue-50 text-blue-600"
+            color="bg-emerald-50 text-emerald-600"
+            subtext="Available in catalog"
           />
           <StatCard
             title="Out of Stock"
             value={stats.products.outOfStock}
             icon={AlertTriangle}
-            color="bg-red-50 text-red-600"
+            color={stats.products.outOfStock > 0 ? "bg-rose-50 text-rose-600 animate-pulse" : "bg-gray-50 text-gray-400"}
+            subtext="Requires restock"
           />
           <StatCard
             title="Total Inquiries"
             value={stats.inquiries.total}
             icon={MessageSquare}
-            color="bg-purple-50 text-purple-600"
+            color="bg-sky-50 text-sky-600"
+            subtext="Lifetime client leads"
           />
           <StatCard
             title="New Inquiries"
             value={stats.inquiries.new}
             icon={Clock}
-            color="bg-amber-50 text-amber-600"
+            color={stats.inquiries.new > 0 ? "bg-amber-50 text-amber-600 font-semibold" : "bg-gray-50 text-gray-400"}
+            subtext="Unread messages"
           />
         </div>
 
-        {/* Detailed Breakdowns */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold mb-4">Inquiry Status</h2>
-            <div className="space-y-4">
-              <BreakdownRow label="New" value={stats.inquiries.new} total={stats.inquiries.total} color="bg-amber-500" />
-              <BreakdownRow label="In Progress" value={stats.inquiries.inProgress} total={stats.inquiries.total} color="bg-blue-500" />
-              <BreakdownRow label="Resolved" value={stats.inquiries.resolved} total={stats.inquiries.total} color="bg-green-500" />
+        {/* Analytics Charts Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* 7-Day Timeline Bar Chart */}
+          <Card className="lg:col-span-2 p-6 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-[#006d34]" />
+                  <h2 className="text-lg font-bold text-gray-900">7-Day Inquiry Activity</h2>
+                </div>
+                <span className="text-xs text-gray-500 font-medium">Last 7 days timeline</span>
+              </div>
+              
+              {/* Bar Chart Container */}
+              <div className="h-48 flex items-end justify-between gap-2 pt-6 border-b border-gray-100 pb-2 relative">
+                {/* Horizontal guide lines */}
+                <div className="absolute inset-0 flex flex-col justify-between pointer-events-none text-[10px] text-gray-300 font-mono">
+                  <div className="border-t border-dashed border-gray-100 w-full pt-1"></div>
+                  <div className="border-t border-dashed border-gray-100 w-full pt-1"></div>
+                  <div className="border-t border-dashed border-gray-100 w-full pt-1"></div>
+                  <div className="w-full pt-1"></div>
+                </div>
+
+                {stats.timeline && stats.timeline.map((day) => {
+                  const percentageHeight = (day.count / maxInquiryCount) * 100;
+                  return (
+                    <div key={day.date} className="flex-1 flex flex-col items-center group relative z-10">
+                      {/* Hover Tooltip */}
+                      <div className="absolute -top-10 scale-0 group-hover:scale-100 transition-all duration-200 bg-gray-900 text-white text-[11px] font-semibold py-1 px-2.5 rounded-lg shadow-md pointer-events-none whitespace-nowrap">
+                        {day.count} {day.count === 1 ? 'Inquiry' : 'Inquiries'}
+                      </div>
+                      
+                      {/* Bar Graphic */}
+                      <div 
+                        style={{ height: `${percentageHeight}%` }} 
+                        className="w-full sm:w-8 bg-gradient-to-t from-[#006d34] to-[#00a850] group-hover:from-[#005227] group-hover:to-[#008d43] rounded-t-md transition-all duration-500 relative cursor-pointer shadow-sm"
+                      >
+                        {day.count > 0 && (
+                          <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                            {day.count}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* X Axis Label */}
+                      <span className="text-[10px] text-gray-500 font-medium mt-2 text-center truncate w-full">
+                        {day.label.split(',')[0]}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex justify-between items-center text-xs text-gray-400 mt-4">
+              <span>Timeline timezone: Local</span>
+              <span className="font-semibold text-[#006d34]">Activity Graph</span>
             </div>
           </Card>
 
+          {/* Source Breakdown Pie-style Percentage gauge */}
           <Card className="p-6">
-            <h2 className="text-lg font-semibold mb-4">Products by Category</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-5">Leads by Form Type</h2>
+            
+            {/* Multi-segmented stacked progress line */}
+            <div className="h-4 w-full bg-gray-100 rounded-full overflow-hidden flex mb-6">
+              <div 
+                className="bg-emerald-500 h-full transition-all duration-500" 
+                style={{ width: `${contactPercent}%` }} 
+                title={`Contact Forms: ${contactPercent}%`}
+              ></div>
+              <div 
+                className="bg-sky-500 h-full transition-all duration-500" 
+                style={{ width: `${partnerPercent}%` }} 
+                title={`Partner Forms: ${partnerPercent}%`}
+              ></div>
+              <div 
+                className="bg-violet-500 h-full transition-all duration-500" 
+                style={{ width: `${customPercent}%` }} 
+                title={`Custom Build Forms: ${customPercent}%`}
+              ></div>
+            </div>
+
             <div className="space-y-4">
-              {Object.entries(stats.products.byCategory).map(([category, count]) => (
-                <div key={category} className="flex justify-between items-center border-b border-gray-100 pb-2 last:border-0">
-                  <span className="text-gray-600 capitalize">{category}</span>
-                  <span className="font-semibold text-gray-900">{count}</span>
-                </div>
-              ))}
+              <SourceRow 
+                label="Direct Inquiries (Pricing)" 
+                count={contactCount} 
+                percent={contactPercent} 
+                color="bg-emerald-500" 
+              />
+              <SourceRow 
+                label="Partner Proposals" 
+                count={partnerCount} 
+                percent={partnerPercent} 
+                color="bg-sky-500" 
+              />
+              <SourceRow 
+                label="Custom Battery Packs" 
+                count={customCount} 
+                percent={customPercent} 
+                color="bg-violet-500" 
+              />
+            </div>
+
+            <div className="border-t border-gray-100 mt-6 pt-4 text-center">
+              <p className="text-xs text-gray-500">
+                Total leads submitted online: <span className="font-semibold text-gray-900">{totalInquiries}</span>
+              </p>
+            </div>
+          </Card>
+        </div>
+
+        {/* Recent Inquiries & Category Breakdown Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* Recent Inquiries Feed */}
+          <Card className="lg:col-span-2 p-6">
+            <div className="flex justify-between items-center mb-5">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-gray-600" />
+                <h2 className="text-lg font-bold text-gray-900">Recent Customer Activity</h2>
+              </div>
+              <Link 
+                to="/admin/inquiries" 
+                className="text-xs font-semibold text-[#006d34] hover:underline flex items-center gap-1"
+              >
+                View all inquiries <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="divide-y divide-gray-100">
+              {(!stats.recentInquiries || stats.recentInquiries.length === 0) ? (
+                <p className="text-gray-500 text-sm py-4">No recent inquiries found.</p>
+              ) : (
+                stats.recentInquiries.map((inq) => (
+                  <div key={inq._id} className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 group">
+                    <div className="flex items-start gap-3">
+                      <div className="w-9 h-9 rounded-full bg-[#f3fcef] flex items-center justify-center text-[#006d34] shrink-0 mt-0.5">
+                        <User className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-gray-900 text-sm group-hover:text-[#006d34] transition-colors">
+                          {inq.name}
+                        </p>
+                        <p className="text-xs text-gray-500">{inq.email}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-gray-400">
+                        {new Date(inq.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                      </span>
+                      <Badge variant="outline" className="uppercase text-[10px] tracking-wide font-semibold">
+                        {inq.type.replace('-', ' ')}
+                      </Badge>
+                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                        inq.status === 'new' ? 'bg-amber-500' :
+                        inq.status === 'in-progress' ? 'bg-blue-500' : 'bg-emerald-500'
+                      }`} title={`Status: ${inq.status}`}></span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </Card>
+
+          {/* Status Breakdown card */}
+          <Card className="p-6 flex flex-col justify-between">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900 mb-5">Lead Resolution Progress</h2>
+              <div className="space-y-4">
+                <BreakdownRow label="New Leads" value={stats.inquiries.new} total={totalInquiries} color="bg-amber-500" />
+                <BreakdownRow label="In Negotiation" value={stats.inquiries.inProgress} total={totalInquiries} color="bg-blue-500" />
+                <BreakdownRow label="Closed / Resolved" value={stats.inquiries.resolved} total={totalInquiries} color="bg-emerald-500" />
+              </div>
+            </div>
+
+            <div className="border-t border-gray-100 mt-6 pt-4 text-center">
+              <Link to="/admin/inquiries">
+                <button className="w-full py-2 border border-gray-200 text-xs font-semibold text-gray-700 rounded-lg hover:bg-gray-50 active:scale-[0.98] transition-all">
+                  Manage Leads Database
+                </button>
+              </Link>
             </div>
           </Card>
         </div>
@@ -88,17 +267,33 @@ export default function AdminDashboardPage() {
   );
 }
 
-function StatCard({ title, value, icon: Icon, color }: any) {
+function StatCard({ title, value, icon: Icon, color, subtext }: any) {
   return (
-    <Card className="p-6 flex items-center shadow-sm hover:shadow-md transition-shadow">
-      <div className={`p-4 rounded-full ${color} mr-4`}>
-        <Icon size={24} />
+    <Card className="p-5 flex items-center shadow-sm hover:shadow-md transition-shadow bg-white border border-gray-100">
+      <div className={`p-3.5 rounded-2xl ${color} mr-4`}>
+        <Icon size={22} />
       </div>
       <div>
-        <p className="text-sm font-medium text-gray-500">{title}</p>
-        <p className="text-2xl font-bold text-gray-900">{value}</p>
+        <p className="text-xs font-medium text-gray-400">{title}</p>
+        <p className="text-2xl font-bold text-gray-900 mt-0.5">{value}</p>
+        <p className="text-[10px] text-gray-400 font-medium mt-0.5">{subtext}</p>
       </div>
     </Card>
+  );
+}
+
+function SourceRow({ label, count, percent, color }: any) {
+  return (
+    <div className="flex items-center justify-between text-xs py-1 border-b border-gray-50 last:border-0 pb-2">
+      <div className="flex items-center gap-2">
+        <span className={`w-3 h-3 rounded-full ${color} shrink-0`}></span>
+        <span className="text-gray-600 font-medium">{label}</span>
+      </div>
+      <div className="text-right">
+        <span className="font-bold text-gray-950">{count}</span>
+        <span className="text-gray-400 ml-1.5 font-medium">({percent}%)</span>
+      </div>
+    </div>
   );
 }
 
@@ -106,12 +301,12 @@ function BreakdownRow({ label, value, total, color }: any) {
   const percentage = total === 0 ? 0 : Math.round((value / total) * 100);
   return (
     <div>
-      <div className="flex justify-between text-sm mb-1">
-        <span className="text-gray-600">{label}</span>
-        <span className="font-medium text-gray-900">{value} ({percentage}%)</span>
+      <div className="flex justify-between text-xs mb-1.5">
+        <span className="text-gray-500 font-medium">{label}</span>
+        <span className="font-bold text-gray-900">{value} <span className="text-gray-400 font-normal text-[10px]">({percentage}%)</span></span>
       </div>
-      <div className="w-full bg-gray-100 rounded-full h-2">
-        <div className={`h-2 rounded-full ${color}`} style={{ width: `${percentage}%` }}></div>
+      <div className="w-full bg-gray-100 rounded-full h-1.5">
+        <div className={`h-1.5 rounded-full ${color}`} style={{ width: `${percentage}%` }}></div>
       </div>
     </div>
   );

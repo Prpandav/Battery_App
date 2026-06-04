@@ -135,4 +135,11 @@ export interface DashboardStats {
     resolved: number;
     byType: Record<string, number>;
   };
+  timeline: {
+    date: string;
+    label: string;
+    count: number;
+  }[];
+  recentInquiries: Inquiry[];
 }
+

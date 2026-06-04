@@ -69,6 +69,16 @@ export const adminInquiryService = {
     const res = await api.patch<ApiResponse<Inquiry>>(`/admin/inquiries/${id}/status`, { status });
     return res.data.data;
   },
+
+  exportCSV: async (params: { type?: string; status?: InquiryStatus } = {}): Promise<Blob> => {
+    const query = new URLSearchParams();
+    if (params.type) query.append('type', params.type);
+    if (params.status) query.append('status', params.status);
+    const res = await api.get(`/admin/inquiries/export?${query.toString()}`, {
+      responseType: 'blob',
+    });
+    return res.data;
+  },
 };
 
 // ─── Products (Admin) ─────────────────────────────────────────────────────────

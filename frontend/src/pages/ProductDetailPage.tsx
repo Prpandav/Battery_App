@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, MessageSquare, Zap } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Zap, IndianRupee } from 'lucide-react';
 import { useProduct } from '../hooks/useProducts';
 import { PageSpinner } from '../components/ui/Spinner';
 import { Badge } from '../components/ui/Badge';
@@ -96,10 +96,28 @@ export default function ProductDetailPage() {
           </div>
 
           <h1 className="text-3xl font-bold text-[#151e16] mb-3">{product.name}</h1>
-          <p className="text-[#6c7b6c] leading-relaxed mb-6">{product.tagline}</p>
+          <p className="text-[#6c7b6c] leading-relaxed mb-5">{product.tagline}</p>
+
+          {/* Price Display */}
+          <div className="flex items-baseline gap-3 mb-6 p-4 rounded-xl bg-[#f3fcef] border border-[#dce5d9]">
+            <IndianRupee className="w-6 h-6 text-[#006d34] shrink-0 mb-0.5" />
+            {product.price ? (
+              <div>
+                <span className="text-4xl font-bold text-[#006d34]">
+                  {new Intl.NumberFormat('en-IN').format(product.price)}
+                </span>
+                <span className="text-sm text-[#6c7b6c] ml-2 font-medium">INR (incl. GST)</span>
+              </div>
+            ) : (
+              <div>
+                <span className="text-2xl font-bold text-[#3c4a3d]">Price on Request</span>
+                <p className="text-xs text-[#6c7b6c] mt-0.5">Contact us via WhatsApp for a custom quote</p>
+              </div>
+            )}
+          </div>
 
           {/* Spec Table */}
-          <div className="bg-[#f3fcef] rounded-xl border border-[#dce5d9] overflow-hidden mb-6">
+          <div className="bg-white rounded-xl border border-[#dce5d9] overflow-hidden mb-6">
             {Object.entries(product.specs).map(([key, value], idx) => (
               <div
                 key={key}
@@ -117,27 +135,27 @@ export default function ProductDetailPage() {
             ))}
           </div>
 
-          {/* Actions */}
+          {/* Actions — 2 buttons */}
           <div className="flex flex-wrap gap-3">
-            <Link to="/contact">
-              <Button size="lg" rightIcon={<MessageSquare className="w-4 h-4" />}>
-                Inquire for Pricing
-              </Button>
-            </Link>
+            {/* Primary: WhatsApp quote (merges pricing inquiry + WA) */}
             <Button
-              variant="secondary"
               size="lg"
               onClick={() => {
-                const msg = `Hello! I would like to inquire about the "${product.name}" battery product.\n\nChemistry: ${product.specs.chemistry || 'N/A'}\nCapacity: ${product.specs.capacity || 'N/A'}\nVoltage: ${product.specs.nominalVoltage || 'N/A'}\n\nCan you please provide details about pricing and availability?`;
+                const priceText = product.price
+                  ? `₹${new Intl.NumberFormat('en-IN').format(product.price)}`
+                  : 'price on request';
+                const msg = `Hello! I am interested in the *${product.name}* (${priceText}).\n\n• Chemistry: ${product.specs.chemistry || 'N/A'}\n• Capacity: ${product.specs.capacity || 'N/A'}\n• Voltage: ${product.specs.nominalVoltage || 'N/A'}\n\nCould you please confirm availability and delivery time?`;
                 window.open(getWhatsAppLink(msg), '_blank', 'noopener,noreferrer');
               }}
-              className="border-[#25D366] hover:bg-[#25D366]/5 text-[#20ba56] hover:text-[#1c9c48]"
+              className="flex items-center gap-2"
             >
-              <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current mr-2 inline-block">
+              <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
                 <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.625 1.451 5.437.002 9.861-4.416 9.863-9.848.001-2.63-1.019-5.101-2.873-6.958C16.402 1.982 13.93 1.962 12.01 1.962c-5.435 0-9.859 4.418-9.863 9.852-.001 1.97.518 3.896 1.5 5.588L2.6 21.4l4.047-1.062zm10.743-6.732c-.302-.152-1.791-.883-2.068-.984-.278-.102-.48-.152-.68.152-.2.304-.775.984-.95 1.186-.176.203-.351.228-.653.076-1.554-.78-2.662-1.285-3.722-3.11-.28-.48.28-.447.801-1.488.088-.178.044-.33-.022-.482-.066-.152-.58-1.4-.795-1.92-.21-.508-.44-.438-.6-.446-.162-.008-.347-.01-.53-.01-.185 0-.486.07-.74.354-.254.283-.97.948-.97 2.31 0 1.361.99 2.68 1.1 2.83 1.11 1.49 2.502 2.62 4.462 3.41.468.19.833.303 1.119.395.47.15.897.129 1.235.078.376-.057 1.79-.733 2.043-1.44.253-.708.253-1.317.177-1.44-.076-.123-.278-.2-.58-.352z"/>
               </svg>
-              Ask on WhatsApp
+              Get Quote on WhatsApp
             </Button>
+
+            {/* Secondary: Wholesale/Bulk formal inquiry form */}
             <Link to="/partner">
               <Button variant="secondary" size="lg">
                 Wholesale Inquiry

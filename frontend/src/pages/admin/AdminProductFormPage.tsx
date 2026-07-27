@@ -186,7 +186,10 @@ export default function AdminProductFormPage() {
               </select>
             </div>
 
-            <Input label="Price ($)" type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
+            <div>
+              <Input label="Selling Price (₹ INR)" type="number" step="1" min="0" value={price} onChange={(e) => setPrice(e.target.value)} />
+              <p className="text-xs text-gray-400 mt-1">Leave blank to display "Price on Request" to customers.</p>
+            </div>
           </div>
         </Card>
 

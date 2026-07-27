@@ -18,6 +18,7 @@ const MOCK_PRODUCTS: Product[] = [
     tagline: 'LiFePO4 • 2000+ Cycles',
     description: 'High-durability lithium-ion cells engineered for continuous discharge in agricultural sprayer pumps. Features advanced BMS protection.',
     category: 'sprayer' as ProductCategory,
+    price: 3500,
     inStock: true,
     isWholesaleOnly: false,
     specs: { chemistry: 'LiFePO4', nominalVoltage: '12.8V', capacity: '12Ah', energy: '153.6Wh', cycleLife: '>2000 Cycles', weight: '1.5kg', dimensions: '151 x 98 x 101 mm' },
@@ -33,6 +34,7 @@ const MOCK_PRODUCTS: Product[] = [
     tagline: 'NMC • 1500+ Cycles',
     description: 'High-capacity pack designed for extended range electric bicycles. Aluminum casing for superior thermal management.',
     category: 'ebike' as ProductCategory,
+    price: 18500,
     inStock: true,
     isWholesaleOnly: false,
     specs: { chemistry: 'NMC', nominalVoltage: '48V', capacity: '20Ah', energy: '960Wh', cycleLife: '>1500 Cycles', weight: '5.8kg', dimensions: '350 x 120 x 80 mm' },
@@ -192,7 +194,19 @@ export default function CatalogPage() {
                 <h3 className="font-semibold text-[#151e16] mb-1 group-hover:text-[#006d34] transition-colors">
                   {product.name}
                 </h3>
-                <p className="text-xs font-mono text-[#6c7b6c] mb-3">{product.tagline}</p>
+                <p className="text-xs font-mono text-[#6c7b6c] mb-2">{product.tagline}</p>
+
+                {/* Price on card */}
+                <div className="mb-3">
+                  {product.price ? (
+                    <span className="text-xl font-bold text-[#006d34]">
+                      ₹{new Intl.NumberFormat('en-IN').format(product.price)}
+                    </span>
+                  ) : (
+                    <span className="text-sm font-medium text-[#6c7b6c] italic">Price on Request</span>
+                  )}
+                </div>
+
                 <p className="text-sm text-[#3c4a3d] leading-relaxed line-clamp-2">
                   {product.description}
                 </p>
@@ -204,7 +218,10 @@ export default function CatalogPage() {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      const msg = `Hello! I would like to inquire about the "${product.name}" battery pack. Could you please provide details about pricing and availability?`;
+                      const priceText = product.price
+                        ? `₹${new Intl.NumberFormat('en-IN').format(product.price)}`
+                        : 'price on request';
+                      const msg = `Hello! I am interested in the *${product.name}* (${priceText}). Could you please confirm availability and delivery time?`;
                       window.open(getWhatsAppLink(msg), '_blank', 'noopener,noreferrer');
                     }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#25D366] text-xs font-semibold text-[#20ba56] hover:bg-[#25D366]/5 transition-colors"

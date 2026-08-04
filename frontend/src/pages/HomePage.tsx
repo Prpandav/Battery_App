@@ -6,23 +6,23 @@ import { Card, CardBody } from '../components/ui/Card';
 const FEATURES = [
   {
     icon: CheckCircle2,
-    title: '100% Individually Tested',
-    desc: 'Every unit undergoes rigorous load and capacity testing before leaving our lab.',
-  },
-  {
-    icon: Leaf,
-    title: 'Premium Grade Cells',
-    desc: 'Sourced exclusively from top-tier manufacturers for maximum lifecycle and safety.',
+    title: 'LiFePO₄ Technology',
+    desc: 'Designed for long cycle life, thermal stability, and dependable performance in real operating conditions.',
   },
   {
     icon: Shield,
-    title: 'Neat & Safe Wiring',
-    desc: 'Precision routed internal connections with redundant safety measures standard.',
+    title: 'Smart BMS Protection',
+    desc: 'Battery packs include suitable Battery Management Systems for overcharge, over-discharge, and short-circuit protection.',
+  },
+  {
+    icon: Leaf,
+    title: 'Quality Checked',
+    desc: 'Battery packs are checked for voltage, charging, output, connections, and basic operational performance before dispatch.',
   },
   {
     icon: Headphones,
-    title: 'Direct Local Support',
-    desc: 'Speak directly with the engineers who built your battery. No call centers.',
+    title: 'Direct Support',
+    desc: 'Customers can directly discuss battery requirements, compatibility, and usage with us no call centres.',
   },
 ];
 
@@ -57,30 +57,36 @@ export default function HomePage() {
             {/* Label */}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e7f1e4] text-[#006d34] text-xs font-mono font-medium tracking-wider mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00d26a] animate-pulse" />
-              PRECISION TECH LAB
+              LIFEPO₄ SPECIALISTS · SURAT, GUJARAT
             </div>
 
             <h1 className="text-4xl lg:text-[52px] font-bold text-[#151e16] leading-tight tracking-tight mb-6">
-              Precision-Built{' '}
-              <span className="text-[#006d34]">Lithium Batteries</span>
+              Reliable LiFePO₄{' '}
+              <span className="text-[#006d34]">Battery Solutions</span>
             </h1>
 
             <p className="text-lg text-[#3c4a3d] leading-relaxed mb-8">
-              Hand-assembled and individually tested for bikes, agricultural pumps, and inverters.
-              Direct local support from the engineers who built your battery.
+              Professional LiFePO₄ battery packs for agriculture, solar, backup power, and
+              custom applications. Built for real Indian operating conditions.
             </p>
 
             <div className="flex flex-wrap gap-3">
               <Link to="/products">
                 <Button size="lg" rightIcon={<ArrowRight className="w-5 h-5" />}>
-                  Browse Products
+                  Explore Batteries
                 </Button>
               </Link>
-              <Link to="/custom-build">
-                <Button variant="secondary" size="lg">
-                  Custom Build
-                </Button>
-              </Link>
+              <a
+                href="https://wa.me/917229059071?text=Hello%20DEV%20Lithium%20Battery%2C%20I%20am%20interested%20in%20your%20battery%20products."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-[#25D366] text-sm font-medium text-[#20ba56] hover:bg-[#25D366]/5 transition-colors"
+              >
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
+                  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.625 1.451 5.437.002 9.861-4.416 9.863-9.848.001-2.63-1.019-5.101-2.873-6.958C16.402 1.982 13.93 1.962 12.01 1.962c-5.435 0-9.859 4.418-9.863 9.852-.001 1.97.518 3.896 1.5 5.588L2.6 21.4l4.047-1.062zm10.743-6.732c-.302-.152-1.791-.883-2.068-.984-.278-.102-.48-.152-.68.152-.2.304-.775.984-.95 1.186-.176.203-.351.228-.653.076-1.554-.78-2.662-1.285-3.722-3.11-.28-.48.28-.447.801-1.488.088-.178.044-.33-.022-.482-.066-.152-.58-1.4-.795-1.92-.21-.508-.44-.438-.6-.446-.162-.008-.347-.01-.53-.01-.185 0-.486.07-.74.354-.254.283-.97.948-.97 2.31 0 1.361.99 2.68 1.1 2.83 1.11 1.49 2.502 2.62 4.462 3.41.468.19.833.303 1.119.395.47.15.897.129 1.235.078.376-.057 1.79-.733 2.043-1.44.253-.708.253-1.317.177-1.44-.076-.123-.278-.2-.58-.352z"/>
+                </svg>
+                WhatsApp Us
+              </a>
             </div>
           </div>
         </div>
@@ -129,7 +135,7 @@ export default function HomePage() {
             </p>
             <h2 className="text-3xl font-bold text-[#151e16]">Purpose-Built Power</h2>
             <p className="mt-3 text-[#6c7b6c] max-w-xl mx-auto">
-              Specific power solutions for specific applications — no compromises.
+              Specific power solutions for specific applications - no compromises.
             </p>
           </div>
 

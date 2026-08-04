@@ -68,11 +68,11 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-2 text-sm text-[#bbcbba]">
                 <Phone className="w-4 h-4 mt-0.5 text-[#2fe378] shrink-0" />
-                +91 98765 43210
+                <a href="tel:+917229059071" className="hover:text-white transition-colors">+91 7229059071</a>
               </li>
               <li className="flex items-start gap-2 text-sm text-[#bbcbba]">
                 <MapPin className="w-4 h-4 mt-0.5 text-[#2fe378] shrink-0" />
-                Precision Tech Lab, India
+                Surat, Gujarat, India
               </li>
             </ul>
           </div>

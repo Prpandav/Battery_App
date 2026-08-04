@@ -31,33 +31,33 @@ const FEATURES = [
 // ─── Applications (spec §13) ───────────────────────────────────────────────────
 const APPLICATIONS = [
   {
+    title: 'Bike Battery',
+    icon: '⚡',
+    desc: 'Battery packs for self start bike & heavy vehicles.',
+    items: ['Self Start Bike Battery', 'Heavy Vehicles Battery'],
+    category: 'bike',
+  },
+  {
     title: 'Agriculture',
     icon: '🌾',
-    desc: 'LiFePO₄ battery packs for sprayer pumps, agricultural equipment, and portable farming applications.',
-    items: ['Sprayer Pump Batteries', 'Agricultural Equipment', 'Portable Farm Power'],
+    desc: 'LiFePO₄ battery packs for sprayer pumps and portable farming applications.',
+    items: ['Sprayer Pump Batteries'],
     category: 'sprayer',
   },
   {
     title: 'Solar & Backup',
     icon: '☀️',
-    desc: 'Reliable battery storage for small solar systems, UPS, inverters, and off-grid backup power.',
-    items: ['Solar Battery Packs', 'UPS / Inverter Backup', 'Off-Grid Power'],
+    desc: 'Reliable battery storage for small solar systems, UPS, inverters.',
+    items: ['Solar Battery Packs', 'UPS / Inverter Backup'],
     category: 'solar',
   },
   {
     title: 'Backup Power',
     icon: '🏠',
-    desc: 'High-capacity battery solutions for home UPS, inverter systems, and emergency backup applications.',
-    items: ['Home UPS Systems', 'Inverter Batteries', 'Emergency Power'],
+    desc: 'High-capacity battery solutions for home UPS, inverter systems.',
+    items: ['Home UPS Systems', 'Inverter Batteries'],
     category: 'inverter',
-  },
-  {
-    title: 'Custom Projects',
-    icon: '⚙️',
-    desc: 'Custom battery packs designed for specific voltage, capacity, and application requirements.',
-    items: ['Custom Voltage & Ah', 'Electronics Projects', 'Specific Applications'],
-    category: 'custom',
-  },
+  }
 ];
 
 // ─── Trust indicators (spec §3) ────────────────────────────────────────────────

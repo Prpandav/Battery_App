@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Zap, Leaf, Shield, Headphones } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Zap, Leaf, Shield, Headphones, Plus, Minus } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardBody } from '../components/ui/Card';
 
+// ─── Why Choose DEV (spec §9) ──────────────────────────────────────────────────
 const FEATURES = [
   {
     icon: CheckCircle2,
@@ -22,39 +24,111 @@ const FEATURES = [
   {
     icon: Headphones,
     title: 'Direct Support',
-    desc: 'Customers can directly discuss battery requirements, compatibility, and usage with us no call centres.',
+    desc: 'Customers can directly discuss battery requirements, compatibility, and usage with us.',
   },
 ];
 
-const SOLUTIONS = [
+// ─── Applications (spec §13) ───────────────────────────────────────────────────
+const APPLICATIONS = [
   {
-    title: 'E-Bike Packs',
-    desc: 'High-discharge packs designed for optimal range and acceleration in lightweight form factors.',
-    category: 'ebike',
-    icon: '⚡',
-  },
-  {
-    title: 'Agricultural Pumps',
-    desc: 'Ruggedized, weather-resistant power banks built to withstand harsh field conditions.',
-    category: 'sprayer',
+    title: 'Agriculture',
     icon: '🌾',
+    desc: 'LiFePO₄ battery packs for sprayer pumps, agricultural equipment, and portable farming applications.',
+    items: ['Sprayer Pump Batteries', 'Agricultural Equipment', 'Portable Farm Power'],
+    category: 'sprayer',
   },
   {
-    title: 'Inverter Systems',
-    desc: 'High-capacity stationary storage for reliable home and business backup power.',
-    category: 'inverter',
+    title: 'Solar & Backup',
+    icon: '☀️',
+    desc: 'Reliable battery storage for small solar systems, UPS, inverters, and off-grid backup power.',
+    items: ['Solar Battery Packs', 'UPS / Inverter Backup', 'Off-Grid Power'],
+    category: 'solar',
+  },
+  {
+    title: 'Backup Power',
     icon: '🏠',
+    desc: 'High-capacity battery solutions for home UPS, inverter systems, and emergency backup applications.',
+    items: ['Home UPS Systems', 'Inverter Batteries', 'Emergency Power'],
+    category: 'inverter',
+  },
+  {
+    title: 'Custom Projects',
+    icon: '⚙️',
+    desc: 'Custom battery packs designed for specific voltage, capacity, and application requirements.',
+    items: ['Custom Voltage & Ah', 'Electronics Projects', 'Specific Applications'],
+    category: 'custom',
   },
 ];
+
+// ─── Trust indicators (spec §3) ────────────────────────────────────────────────
+const TRUST_ITEMS = [
+  'LiFePO₄ Technology',
+  'Smart BMS Protection',
+  'Quality Checked',
+  'Custom Battery Solutions',
+  'Made in India',
+  'Direct Customer Support',
+];
+
+// ─── FAQ (spec §14) ────────────────────────────────────────────────────────────
+const FAQS = [
+  {
+    q: 'What is LiFePO₄?',
+    a: 'LiFePO₄ (Lithium Iron Phosphate) is a lithium battery chemistry commonly used in applications requiring good cycle life, thermal stability, and reliable performance. It is safer and longer-lasting than many other lithium chemistries.',
+  },
+  {
+    q: 'Can you build custom lithium batteries?',
+    a: 'Yes. Battery packs can be designed according to required voltage, capacity, application, load, and other technical specifications. Use the Custom Battery page to share your requirements.',
+  },
+  {
+    q: 'Which charger should I use?',
+    a: 'Use a charger designed for the exact battery configuration and charging voltage recommended for that specific battery. Using an incorrect charger can damage the battery or BMS.',
+  },
+  {
+    q: 'Can I replace my old lead-acid battery with LiFePO₄?',
+    a: 'Sometimes, but compatibility depends on voltage, charger, load, BMS, equipment, and application. Customers should confirm compatibility before replacing their battery.',
+  },
+  {
+    q: 'Do you provide batteries for sprayer pumps?',
+    a: 'Yes. Agricultural sprayer pump battery solutions are available based on the customer\'s pump voltage and capacity requirements.',
+  },
+  {
+    q: 'Can dealers or retailers order in bulk?',
+    a: 'Yes. Bulk and dealer enquiries are welcome. Please use the Partner / Wholesale page or contact us directly via WhatsApp to discuss pricing and availability.',
+  },
+];
+
+function FaqItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border border-[#dce5d9] rounded-xl overflow-hidden">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between px-5 py-4 text-left bg-white hover:bg-[#f3fcef] transition-colors"
+      >
+        <span className="font-medium text-[#151e16] text-sm pr-4 hover">{q}</span>
+        {open ? (
+          <Minus className="w-4 h-4 text-[#006d34] shrink-0" />
+        ) : (
+          <Plus className="w-4 h-4 text-[#006d34] shrink-0" />
+        )}
+      </button>
+      {open && (
+        <div className="px-5 pb-4 pt-1 bg-white border-t border-[#dce5d9]">
+          <p className="text-sm text-[#6c7b6c] leading-relaxed">{a}</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function HomePage() {
   return (
     <>
-      {/* Hero Section */}
+      {/* ── Hero ──────────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-white">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-20 lg:py-28">
           <div className="max-w-2xl">
-            {/* Label */}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e7f1e4] text-[#006d34] text-xs font-mono font-medium tracking-wider mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00d26a] animate-pulse" />
               LIFEPO₄ SPECIALISTS · SURAT, GUJARAT
@@ -100,14 +174,47 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Features Grid */}
+      {/* ── Trust Indicators (spec §3) ────────────────────────────────────────── */}
+            {/* ── Trust Indicators (spec §3) ────────────────────────────────────────── */}
+      <section className="bg-[#006d34] py-6 sm:py-8 border-y border-[#00d26a]/20 shadow-inner overflow-hidden flex relative">
+        <style>
+          {`
+            @keyframes marquee {
+              0% { transform: translateX(0%); }
+              100% { transform: translateX(-50%); }
+            }
+            .animate-marquee {
+              animation: marquee 30s linear infinite;
+            }
+            .animate-marquee:hover {
+              animation-play-state: paused;
+            }
+          `}
+        </style>
+        
+        {/* The track spans wider than the screen and rotates infinitely */}
+        <div className="flex w-max animate-marquee gap-3 sm:gap-5 md:gap-8 px-4">
+          {/* We duplicate the TRUST_ITEMS array multiple times to ensure a seamless loop even on ultra-wide screens */}
+          {[...TRUST_ITEMS, ...TRUST_ITEMS].map((item, index) => (
+            <div 
+              key={`${item}-${index}`} 
+              className="flex items-center gap-2.5 text-xs sm:text-sm md:text-base font-semibold text-[#ecfdf5] whitespace-nowrap py-2 px-4 rounded-full bg-white/5 border border-white/10 shadow-sm backdrop-blur-sm transition-all duration-300 cursor-default"
+            >
+              <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#00d26a] shrink-0 drop-shadow-sm" />
+              {item}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Why Choose DEV (spec §9) ──────────────────────────────────────────── */}
       <section className="bg-[#f3fcef] py-16 lg:py-24">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
           <div className="text-center mb-12">
             <p className="text-xs font-mono font-medium tracking-widest text-[#006d34] uppercase mb-3">
-              Why Choose Us
+              Why Choose DEV Lithium Battery
             </p>
-            <h2 className="text-3xl font-bold text-[#151e16]">Built Different. Built Better.</h2>
+            <h2 className="text-3xl font-bold text-[#151e16]">Built for Dependable Performance</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -126,21 +233,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Solutions Section */}
+      {/* ── Applications (spec §13) ───────────────────────────────────────────── */}
       <section className="bg-white py-16 lg:py-24">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
           <div className="text-center mb-12">
             <p className="text-xs font-mono font-medium tracking-widest text-[#006d34] uppercase mb-3">
-              Engineered Solutions
+              Applications
             </p>
-            <h2 className="text-3xl font-bold text-[#151e16]">Purpose-Built Power</h2>
+            <h2 className="text-3xl font-bold text-[#151e16]">Where Our Batteries Work</h2>
             <p className="mt-3 text-[#6c7b6c] max-w-xl mx-auto">
-              Specific power solutions for specific applications - no compromises.
+              LiFePO₄ battery solutions for agriculture, solar, backup power, and custom requirements.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {SOLUTIONS.map(({ title, desc, category, icon }) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {APPLICATIONS.map(({ title, icon, desc, items, category }) => (
               <Link
                 to={`/products?category=${category}`}
                 key={title}
@@ -153,8 +260,16 @@ export default function HomePage() {
                       {title}
                     </h3>
                     <p className="text-sm text-[#6c7b6c] leading-relaxed mb-4">{desc}</p>
+                    <ul className="space-y-1 mb-4">
+                      {items.map((item) => (
+                        <li key={item} className="flex items-center gap-1.5 text-xs text-[#3c4a3d]">
+                          <span className="w-1 h-1 rounded-full bg-[#006d34] shrink-0" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-[#006d34]">
-                      Explore <ArrowRight className="w-3.5 h-3.5" />
+                      View Products <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </CardBody>
                 </Card>
@@ -164,24 +279,64 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA Banner */}
+      {/* ── Custom Battery CTA ────────────────────────────────────────────────── */}
       <section className="bg-[#006d34] py-14">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-12 text-center">
           <h2 className="text-2xl lg:text-3xl font-bold text-white mb-4">
-            Need a Custom Battery Solution?
+            Need a Custom Battery?
           </h2>
           <p className="text-[#a7f3d0] mb-8 max-w-md mx-auto">
-            Tell us your specifications and we'll engineer the perfect battery for your application.
+            Share your voltage, capacity, and application requirements. We will design a battery pack for your specific needs.
           </p>
-          <Link to="/custom-build">
-            <Button
-              size="lg"
-              className="bg-[#00d26a] text-[#00210b] hover:bg-[#00b85e] focus:ring-[#00d26a]"
-              rightIcon={<ArrowRight className="w-5 h-5" />}
+          <div className="flex flex-wrap gap-3 justify-center">
+            <Link to="/custom-build">
+              <Button
+                size="lg"
+                className="bg-[#00d26a] text-[#00210b] hover:bg-[#00b85e] focus:ring-[#00d26a]"
+                rightIcon={<ArrowRight className="w-5 h-5" />}
+              >
+                Request Custom Battery
+              </Button>
+            </Link>
+            <a
+              href="https://wa.me/917229059071?text=Hello%20DEV%20Lithium%20Battery%2C%20I%20need%20a%20custom%20battery%20pack.%20I%20would%20like%20to%20discuss%20the%20required%20voltage%2C%20capacity%2C%20and%20application."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/40 text-white font-medium text-sm hover:bg-white/10 transition-colors"
             >
-              Start Custom Build
-            </Button>
-          </Link>
+              Discuss on WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ (spec §14) ────────────────────────────────────────────────────── */}
+      <section className="bg-[#f3fcef] py-16 lg:py-24">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+          <div className="max-w-2xl mx-auto">
+            <div className="text-center mb-10">
+              <p className="text-xs font-mono font-medium tracking-widest text-[#006d34] uppercase mb-3">
+                FAQ
+              </p>
+              <h2 className="text-3xl font-bold text-[#151e16]">Common Questions</h2>
+            </div>
+            <div className="space-y-3">
+              {FAQS.map((faq) => (
+                <FaqItem key={faq.q} q={faq.q} a={faq.a} />
+              ))}
+            </div>
+            <p className="text-center text-sm text-[#6c7b6c] mt-8">
+              Have a different question?{' '}
+              <a
+                href="https://wa.me/917229059071?text=Hello%20DEV%20Lithium%20Battery%2C%20I%20have%20a%20question."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#006d34] font-medium hover:underline"
+              >
+                Ask us on WhatsApp
+              </a>
+            </p>
+          </div>
         </div>
       </section>
     </>

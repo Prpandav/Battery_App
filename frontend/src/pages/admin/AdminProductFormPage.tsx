@@ -31,6 +31,7 @@ export default function AdminProductFormPage() {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<ProductCategory>('ebike');
   const [price, setPrice] = useState<string>('');
+  const [warrantyMonths, setWarrantyMonths] = useState<string>('');
   const [imageUrl, setImageUrl] = useState('');
   const [inStock, setInStock] = useState(true);
   const [isWholesaleOnly, setIsWholesaleOnly] = useState(false);
@@ -68,6 +69,7 @@ export default function AdminProductFormPage() {
     setDescription(product.description);
     setCategory(product.category);
     setPrice(product.price ? String(product.price) : '');
+    setWarrantyMonths(product.warrantyMonths ? String(product.warrantyMonths) : '');
     setImageUrl(product.imageUrl || '');
     setInStock(product.inStock);
     setIsWholesaleOnly(product.isWholesaleOnly);
@@ -106,6 +108,7 @@ export default function AdminProductFormPage() {
       description,
       category,
       price: price ? Number(price) : undefined,
+      warrantyMonths: warrantyMonths ? Number(warrantyMonths) : null,
       imageUrl,
       inStock,
       isWholesaleOnly,
@@ -189,6 +192,11 @@ export default function AdminProductFormPage() {
             <div>
               <Input label="Selling Price (₹ INR)" type="number" step="1" min="0" value={price} onChange={(e) => setPrice(e.target.value)} />
               <p className="text-xs text-gray-400 mt-1">Leave blank to display "Price on Request" to customers.</p>
+            </div>
+
+            <div>
+              <Input label="Warranty (Months)" type="number" step="1" min="0" value={warrantyMonths} onChange={(e) => setWarrantyMonths(e.target.value)} />
+              <p className="text-xs text-gray-400 mt-1">e.g. 12 for 1 year, 24 for 2 years. Leave blank to hide warranty badge.</p>
             </div>
           </div>
         </Card>

@@ -33,6 +33,7 @@ const productSchema = new mongoose.Schema({
   relatedProducts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
   inStock: { type: Boolean, default: true },
   isWholesaleOnly: { type: Boolean, default: false },
+  warrantyMonths: { type: Number, default: null },
 }, { timestamps: true });
 
 productSchema.index({ category: 1 });

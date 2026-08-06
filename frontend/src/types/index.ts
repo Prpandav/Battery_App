@@ -29,6 +29,7 @@ export interface Product {
   relatedProducts?: string[]; // product IDs
   inStock: boolean;
   isWholesaleOnly: boolean;
+  warrantyMonths?: number | null;
   createdAt: string;
   updatedAt: string;
 }

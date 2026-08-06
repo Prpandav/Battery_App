@@ -1,8 +1,59 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Zap, Leaf, Shield, Headphones, Plus, Minus } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Zap, Leaf, Shield, Headphones, Plus, Minus, AlertTriangle, Users } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardBody } from '../components/ui/Card';
+
+// ─── Manufacturing Process (spec §11) ────────────────────────────────────────
+const PROCESS_STEPS = [
+  {
+    num: '01',
+    title: 'Requirement Analysis',
+    desc: 'Understand voltage, capacity, load, runtime, and application requirements.',
+  },
+  {
+    num: '02',
+    title: 'Cell Configuration',
+    desc: 'Select an appropriate LiFePO₄ cell configuration based on requirements.',
+  },
+  {
+    num: '03',
+    title: 'Battery Pack Assembly',
+    desc: 'Arrange cells, connections, insulation, wiring, and enclosure.',
+  },
+  {
+    num: '04',
+    title: 'BMS Integration',
+    desc: 'Install a suitable Battery Management System for protection and monitoring.',
+  },
+  {
+    num: '05',
+    title: 'Testing',
+    desc: 'Check voltage, charging, output, connections, and basic operational performance.',
+  },
+  {
+    num: '06',
+    title: 'Final Assembly',
+    desc: 'Finish insulation, enclosure, connectors, and packaging.',
+  },
+  {
+    num: '07',
+    title: 'Delivery & Support',
+    desc: 'Provide battery with usage guidance and customer support.',
+  },
+];
+
+// ─── Battery Safety (spec §10) ────────────────────────────────────────────────
+const SAFETY_TIPS = [
+  'Use only the charger recommended for your specific battery configuration and voltage.',
+  'Avoid short circuits — keep terminals protected and covered when not in use.',
+  'Avoid physical damage, impact, or puncturing the battery pack.',
+  'Do not expose the battery to excessive heat, direct flame, or fire.',
+  'Do not modify the battery pack without proper technical knowledge.',
+  'Stop using the battery if abnormal heating, swelling, unusual smell, or damage occurs.',
+  'Keep the battery away from water and moisture.',
+  'Contact DEV Lithium Battery for support if you are uncertain about any issue.',
+];
 
 // ─── Why Choose DEV (spec §9) ──────────────────────────────────────────────────
 const FEATURES = [
@@ -306,6 +357,152 @@ export default function HomePage() {
             >
               Discuss on WhatsApp
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Manufacturing Process (spec §11) ─────────────────────────────────── */}
+      <section className="bg-white py-16 lg:py-24 border-t border-b border-[#dce5d9]">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+          
+          {/* Header Block */}
+          <div className="text-center mb-12">
+            <span className="inline-block px-3 py-1 rounded bg-[#e6f7ec] text-[#006d34] text-xs font-mono font-bold tracking-widest uppercase mb-3 border border-[#006d34]/10">
+              How We Build
+            </span>
+            <h2 className="text-3xl font-bold text-[#151e16]">Our Quality Process</h2>
+            <p className="mt-3 text-sm text-[#6c7b6c] max-w-xl mx-auto leading-relaxed">
+              Every battery pack goes through a structured process from requirement validation to final delivery.
+            </p>
+          </div>
+
+          {/* Grid 1 (Steps 1-4) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {PROCESS_STEPS.slice(0, 4).map((step) => (
+              <div 
+                key={step.num} 
+                className="flex flex-col p-6 rounded-xl bg-[#f3fcef] border-2 border-[#dce5d9] hover:border-[#006d34] hover:bg-white transition-all duration-200 hover:shadow-sm cursor-default"
+              >
+                <div>
+                  {/* Distinct Solid Number Block */}
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#006d34] text-white text-sm font-bold font-mono mb-4">
+                    {step.num}
+                  </span>
+                  <h3 className="font-bold text-[#151e16] mb-2 text-sm uppercase tracking-wider">
+                    {step.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#6c7b6c] leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Grid 2 (Steps 5-7) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-6">
+            {PROCESS_STEPS.slice(4).map((step) => (
+              <div 
+                key={step.num} 
+                className="flex flex-col p-6 rounded-xl bg-[#f3fcef] border-2 border-[#dce5d9] hover:border-[#006d34] hover:bg-white transition-all duration-200 hover:shadow-sm cursor-default"
+              >
+                <div>
+                  {/* Distinct Solid Number Block */}
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#006d34] text-white text-sm font-bold font-mono mb-4">
+                    {step.num}
+                  </span>
+                  <h3 className="font-bold text-[#151e16] mb-2 text-sm uppercase tracking-wider">
+                    {step.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#6c7b6c] leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+            {/* ── Battery Safety (spec §10) ─────────────────────────────────────────── */}
+      <section className="bg-[#f3fcef] py-16 lg:py-24 border-t border-b border-[#dce5d9]">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            
+            {/* Left Column (Text Block) */}
+            <div>
+              <span className="inline-block px-3 py-1 rounded bg-white text-[#006d34] text-xs font-mono font-bold tracking-widest uppercase mb-3 border border-[#dce5d9]">
+                Safety Guide
+              </span>
+              <h2 className="text-3xl font-bold text-[#151e16] mb-4">Battery Safety Guidelines</h2>
+              <p className="text-sm sm:text-base text-[#6c7b6c] leading-relaxed">
+                LiFePO₄ batteries are stable and reliable when used correctly. Please follow these
+                basic safety practices to ensure maximum safety.
+              </p>
+            </div>
+
+            {/* Right Column (List Items) */}
+            <ul className="space-y-4">
+              {SAFETY_TIPS.map((tip, i) => (
+                <li 
+                  key={i} 
+                  className="flex items-start gap-4 p-4 bg-white rounded-xl border-2 border-[#dce5d9] hover:border-[#d97706] transition-all duration-200 cursor-default"
+                >
+                  {/* Solid Colored Warning Badge */}
+                  <div className="flex items-center justify-center p-2 rounded-lg bg-[#fef3c7] text-[#d97706] shrink-0 border border-[#f59e0b]/20">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#3c4a3d] leading-relaxed mt-0.5">
+                    {tip}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+          </div>
+        </div>
+      </section>
+
+      {/* ── Dealer / Bulk Order callout (spec §15) ────────────────────────────── */}
+      <section className="bg-[#151e16] py-14">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div className="text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 mb-3">
+                <Users className="w-5 h-5 text-[#00d26a]" />
+                <span className="text-xs font-mono font-medium tracking-widest text-[#00d26a] uppercase">
+                  Dealers & Distributors
+                </span>
+              </div>
+              <h2 className="text-2xl lg:text-3xl font-bold text-white mb-3">
+                Dealer & Bulk Order Enquiries
+              </h2>
+              <p className="text-[#bbcbba] max-w-lg">
+                Looking for LiFePO₄ batteries for your shop, dealership, agricultural business, or
+                distribution network? Contact DEV Lithium Battery for bulk order and product
+                enquiries.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+              <Link to="/partner">
+                <Button
+                  size="lg"
+                  className="bg-[#00d26a] text-[#00210b] hover:bg-[#00b85e] focus:ring-[#00d26a] whitespace-nowrap"
+                  rightIcon={<ArrowRight className="w-5 h-5" />}
+                >
+                  Bulk Order Enquiry
+                </Button>
+              </Link>
+              <a
+                href="https://wa.me/917229059071?text=Hello%20DEV%20Lithium%20Battery%2C%20I%20am%20interested%20in%20bulk%20or%20dealer%20orders."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white font-medium text-sm hover:bg-white/10 transition-colors whitespace-nowrap"
+              >
+                WhatsApp for Bulk Orders
+              </a>
+            </div>
           </div>
         </div>
       </section>

@@ -23,7 +23,7 @@ const SECTIONS = [
   },
   {
     title: '6. Your Rights',
-    content: `You have the right to access, correct, or delete your personal data at any time. You may also withdraw consent for marketing communications. To exercise these rights, please contact us at privacy@devlithium.in and we will respond within 30 days.`,
+    content: `You have the right to access, correct, or delete your personal data at any time. You may also withdraw consent for marketing communications. To exercise these rights, please contact us via WhatsApp (+91 7229059071) and we will respond promptly.`,
   },
   {
     title: '7. Changes to This Policy',
@@ -31,7 +31,7 @@ const SECTIONS = [
   },
   {
     title: '8. Contact',
-    content: `If you have any questions about this privacy policy or how we handle your data, please contact us at privacy@devlithium.in.`,
+    content: `If you have any questions about this privacy policy or how we handle your data, please contact us via WhatsApp (+91 7229059071).`,
   },
 ];
 

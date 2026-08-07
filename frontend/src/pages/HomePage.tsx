@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Zap, Leaf, Shield, Headphones, Plus, Minus, AlertTriangle, Users } from 'lucide-react';
+import { ArrowRight, CheckCircle2,Leaf, Shield, Headphones, Plus, Minus, AlertTriangle, Users } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardBody } from '../components/ui/Card';
 
@@ -219,8 +219,8 @@ export default function HomePage() {
         {/* Decorative accent */}
         <div className="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-[#f3fcef] to-transparent pointer-events-none hidden lg:block" />
         <div className="absolute right-12 top-1/2 -translate-y-1/2 hidden lg:flex items-center justify-center w-64 h-64 rounded-full border-2 border-[#00d26a]/30">
-          <div className="flex items-center justify-center w-48 h-48 rounded-full border-2 border-[#00d26a]/20">
-            <Zap className="w-16 h-16 text-[#00d26a]" />
+          <div className="flex items-center justify-center">
+            <img src="/battery.jpg" alt="Battery" className="w-full h-full" />
           </div>
         </div>
       </section>

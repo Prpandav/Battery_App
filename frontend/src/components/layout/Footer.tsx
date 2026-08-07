@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Zap, Phone, MapPin } from 'lucide-react';
+import { Phone, MapPin } from 'lucide-react';
 import { APP_NAME, APP_TAGLINE, APP_YEAR, FOOTER_LINKS, ROUTES } from '../../constants';
 
 export function Footer() {
@@ -11,9 +11,7 @@ export function Footer() {
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="flex items-center gap-2 font-bold text-white mb-3">
-              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#00d26a] text-[#00210b]">
-                <Zap className="w-4 h-4" />
-              </span>
+              <img src="/logo.png" alt="Logo" className="w-8 h-8 rounded-lg  text-white" />
               <span className="text-base">{APP_NAME}</span>
             </Link>
             <p className="text-sm text-[#bbcbba] leading-relaxed">{APP_TAGLINE}.</p>

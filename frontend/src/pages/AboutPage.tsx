@@ -1,4 +1,4 @@
-import { Zap, Shield, Wrench, Users, Battery, CheckCircle2 } from 'lucide-react';
+import { Shield, Wrench, Users, Battery, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const WHAT_WE_DO = [
@@ -126,7 +126,7 @@ export default function AboutPage() {
               </ul>
             </div>
             <div className="flex items-center justify-center h-56 lg:h-72 rounded-2xl bg-gradient-to-br from-[#e7f1e4] to-[#dce5d9]">
-              <Zap className="w-20 h-20 text-[#006d34]/30" />
+              <img src="/battery.jpg" alt="Battery" className="w-20 h-20 rounded-lg" />
             </div>
           </div>
         </div>

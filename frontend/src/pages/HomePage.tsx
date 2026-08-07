@@ -388,7 +388,7 @@ export default function HomePage() {
                   <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#006d34] text-white text-sm font-bold font-mono mb-4">
                     {step.num}
                   </span>
-                  <h3 className="font-bold text-[#151e16] mb-2 text-sm uppercase tracking-wider">
+                  <h3 className="font-semibold text-[#151e16] mb-2 text-sm tracking-wider">
                     {step.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#6c7b6c] leading-relaxed">
@@ -411,7 +411,7 @@ export default function HomePage() {
                   <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#006d34] text-white text-sm font-bold font-mono mb-4">
                     {step.num}
                   </span>
-                  <h3 className="font-bold text-[#151e16] mb-2 text-sm uppercase tracking-wider">
+                  <h3 className="font-semibold text-[#151e16] mb-2 text-sm tracking-wider">
                     {step.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#6c7b6c] leading-relaxed">

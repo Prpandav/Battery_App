@@ -13,6 +13,7 @@ export const ROUTES = {
   PARTNER: '/partner',
   CUSTOM_BUILD: '/custom-build',
   PRIVACY: '/privacy',
+  WARRANTY: '/warranty',
   // Admin
   ADMIN_LOGIN: '/admin/login',
   ADMIN_DASHBOARD: '/admin',
@@ -37,6 +38,8 @@ export const FOOTER_LINKS = {
     { label: 'Become a Dealer', href: ROUTES.PARTNER },
     { label: 'About Us', href: ROUTES.ABOUT },
     { label: 'Contact Us', href: ROUTES.CONTACT },
+    { label: 'Warranty & Support', href: ROUTES.WARRANTY },
+    { label: 'Privacy Policy', href: ROUTES.PRIVACY },
   ],
   applications: [
     { label: 'Bike Battery', href: `${ROUTES.PRODUCTS}?category=ebike` },

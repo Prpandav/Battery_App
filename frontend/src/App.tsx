@@ -15,6 +15,7 @@ const ContactPage = lazy(() => import('./pages/ContactPage'));
 const PartnerPage = lazy(() => import('./pages/PartnerPage'));
 const CustomBuildPage = lazy(() => import('./pages/CustomBuildPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const WarrantyPage = lazy(() => import('./pages/WarrantyPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // ─── Admin pages (lazy) ───────────────────────────────────────────────────────
@@ -62,6 +63,7 @@ export default function App() {
                     <Route path={ROUTES.PARTNER} element={<PartnerPage />} />
                     <Route path={ROUTES.CUSTOM_BUILD} element={<CustomBuildPage />} />
                     <Route path={ROUTES.PRIVACY} element={<PrivacyPage />} />
+                    <Route path={ROUTES.WARRANTY} element={<WarrantyPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Layout>

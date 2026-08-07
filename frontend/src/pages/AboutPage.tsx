@@ -25,11 +25,23 @@ const WHAT_WE_DO = [
 ];
 
 const APPLICATIONS = [
+  'Bike Battery',
   'Agricultural Sprayer Pumps',
   'Solar Backup Systems',
   'UPS / Inverter Applications',
   'Custom Battery Packs',
   'LiFePO₄ Cell-Based Packs',
+];
+
+const GALLERY_IMAGES = [
+  { url: '/images/gallery/pic1.jpg', alt: 'Finished Lithium Battery Pack' },
+  { url: '/images/gallery/pic2.jpg', alt: 'Cell Sorting and Arrangement' },
+  { url: '/images/gallery/pic3.jpg', alt: 'BMS Protection Board Installation' },
+  { url: '/images/gallery/pic4.jpg', alt: 'Wiring, Spot Welding, and Insulation' },
+  { url: '/images/gallery/pic5.jpg', alt: 'Voltage Testing Station' },
+  { url: '/images/gallery/pic6.jpg', alt: 'Capacity Grading Test' },
+  { url: '/images/gallery/pic7.jpg', alt: 'Final Shrink Wrap and Protective Packaging' },
+  { url: '/images/gallery/pic8.jpg', alt: 'Bulk Battery Order Ready for Shipment' },
 ];
 
 export default function AboutPage() {
@@ -117,6 +129,71 @@ export default function AboutPage() {
               <Zap className="w-20 h-20 text-[#006d34]/30" />
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── Gallery Section (spec §12) ────────────────────────────────────────── */}
+      <section className="bg-white py-16 border-t border-[#dce5d9]">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+
+          {/* Header Block */}
+          <div className="text-center mb-10">
+            <span className="inline-block px-3 py-1 rounded bg-[#e6f7ec] text-[#006d34] text-xs font-mono font-bold tracking-widest uppercase mb-3 border border-[#006d34]/10">
+              Gallery
+            </span>
+            <h2 className="text-3xl font-extrabold text-[#151e16] tracking-tight">
+              Workshop & Product Photos
+            </h2>
+            <p className="mt-3 text-sm text-[#6c7b6c] max-w-xl mx-auto leading-relaxed">
+              Real photos of our battery packs, manufacturing assembly lines, and testing procedures.
+            </p>
+          </div>
+
+          {/* Gallery Categories / Legend (Moved above the images for better UX) */}
+          <div className="flex flex-wrap justify-center gap-2.5 mb-10">
+            {[
+              'Finished Battery Packs',
+              'Cell Arrangement',
+              'BMS Installation',
+              'Wiring & Insulation',
+              'Voltage Testing',
+              'Capacity Testing',
+              'Final Packaging',
+              'Bulk Orders',
+            ].map((label) => (
+              <span
+                key={label}
+                className="px-3.5 py-1.5 rounded-full bg-[#f3fcef] border-2 border-[#dce5d9] text-xs font-semibold text-[#3c4a3d]"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+
+          {/* Single Grid showing your real photos */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {GALLERY_IMAGES.map((img, i) => (
+              <div
+                key={i}
+                className="group aspect-square rounded-xl bg-gray-50 border-2 border-[#dce5d9] hover:border-[#006d34] overflow-hidden relative shadow-sm hover:shadow-md transition-all duration-300 cursor-default"
+              >
+                <img
+                  src={img.url}
+                  alt={img.alt}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+
+                {/* Clean caption overlay on hover */}
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                  <p className="text-white text-xs sm:text-sm font-semibold leading-snug">
+                    {img.alt}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
         </div>
       </section>
 

@@ -12,6 +12,10 @@ const Inquiry = require('../models/Inquiry');
  */
 const getDashboardStats = async (req, res, next) => {
   try {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6); // Includes today and previous 6 days
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+
     const [
       totalProducts,
       totalInquiries,
@@ -19,6 +23,10 @@ const getDashboardStats = async (req, res, next) => {
       inProgressInquiries,
       resolvedInquiries,
       outOfStockProducts,
+      inquiryByType,
+      productByCategory,
+      timelineData,
+      recentInquiries,
     ] = await Promise.all([
       Product.countDocuments(),
       Inquiry.countDocuments(),
@@ -26,38 +34,14 @@ const getDashboardStats = async (req, res, next) => {
       Inquiry.countDocuments({ status: 'in-progress' }),
       Inquiry.countDocuments({ status: 'resolved' }),
       Product.countDocuments({ inStock: false }),
-    ]);
-
-    // Inquiry breakdown by type
-    const inquiryByType = await Inquiry.aggregate([
-      { $group: { _id: '$type', count: { $sum: 1 } } },
-    ]);
-
-    // Product breakdown by category
-    const productByCategory = await Product.aggregate([
-      { $group: { _id: '$category', count: { $sum: 1 } } },
-    ]);
-
-    // 7-day timeline aggregation
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6); // Includes today and previous 6 days
-    sevenDaysAgo.setHours(0, 0, 0, 0);
-
-    const timelineData = await Inquiry.aggregate([
-      {
-        $match: {
-          createdAt: { $gte: sevenDaysAgo },
-        },
-      },
-      {
-        $group: {
-          _id: {
-            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
-          },
-          count: { $sum: 1 },
-        },
-      },
-      { $sort: { _id: 1 } },
+      Inquiry.aggregate([{ $group: { _id: '$type', count: { $sum: 1 } } }]),
+      Product.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }]),
+      Inquiry.aggregate([
+        { $match: { createdAt: { $gte: sevenDaysAgo } } },
+        { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, count: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
+      Inquiry.find().sort({ createdAt: -1 }).limit(5).lean(),
     ]);
 
     // Generate consecutive 7 days to fill potential holes
@@ -73,12 +57,6 @@ const getDashboardStats = async (req, res, next) => {
         count: match ? match.count : 0,
       });
     }
-
-    // Fetch the 5 most recent inquiries
-    const recentInquiries = await Inquiry.find()
-      .sort({ createdAt: -1 })
-      .limit(5)
-      .lean();
 
     res.json({
       success: true,

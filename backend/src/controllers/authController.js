@@ -40,7 +40,11 @@ const login = async (req, res, next) => {
  */
 const logout = async (req, res, next) => {
   try {
-    res.clearCookie('adminToken');
+    res.clearCookie('adminToken', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
+    });
     res.json({
       success: true,
       message: 'Logout successful',

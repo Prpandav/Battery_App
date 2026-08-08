@@ -17,10 +17,33 @@ const login = async (req, res, next) => {
 
     const { token, admin } = await authService.login(email, password);
 
+    res.cookie('adminToken', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days matching JWT expiration
+    });
+
     res.json({
       success: true,
-      data: { token, admin },
+      data: { admin },
       message: 'Login successful',
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * POST /api/v1/auth/logout
+ * Public — clear the JWT cookie
+ */
+const logout = async (req, res, next) => {
+  try {
+    res.clearCookie('adminToken');
+    res.json({
+      success: true,
+      message: 'Logout successful',
     });
   } catch (err) {
     next(err);
@@ -71,4 +94,4 @@ const setup = async (req, res, next) => {
   }
 };
 
-module.exports = { login, getMe, setup };
+module.exports = { login, logout, getMe, setup };

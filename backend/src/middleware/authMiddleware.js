@@ -9,15 +9,21 @@ const Admin = require('../models/Admin');
 const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
+    let token;
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (req.cookies && req.cookies.adminToken) {
+      token = req.cookies.adminToken;
+    } else if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1];
+    }
+
+    if (!token) {
       return res.status(401).json({
         success: false,
         message: 'Unauthorized: No token provided',
       });
     }
 
-    const token = authHeader.split(' ')[1];
     const decoded = verifyToken(token);
 
     // Fetch the admin from DB to ensure they're still active

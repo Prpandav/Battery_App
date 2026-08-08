@@ -7,6 +7,8 @@ const productRoutes = require('./src/routes/productRoutes');
 const inquiryRoutes = require('./src/routes/inquiryRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
+const mongoSanitize = require('./src/middleware/mongoSanitize');
+const cookieParser = require('cookie-parser');
 const errorHandler = require('./src/middleware/errorHandler');
 const helmet = require('helmet');
 const {inquiryRateLimiter} = require('./src/middleware/rateLimiter')
@@ -17,8 +19,8 @@ const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
-app.use(helmet());
-app.use(morgan('dev'));
+app.use(helmet());// secure http headers
+app.use(morgan('dev'));// log requests
 
 // API Rate Limiting
 const limiter = rateLimit({
@@ -27,18 +29,32 @@ const limiter = rateLimit({
 });
 app.use("/api", limiter);
 
+// Dynamic CORS configuration
+const allowedOrigins = process.env.NODE_ENV === 'production'
+  ? [CLIENT_URL]
+  : [CLIENT_URL, 'http://localhost:5173'];
+
 app.use(
   cors({
-    origin: [CLIENT_URL, 'http://localhost:5173'],
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.indexOf(origin) === -1) {
+        return callback(new Error('CORS Policy block: Origin not allowed'), false);
+      }
+      return callback(null, true);
+    },
     credentials: true,
   }),
 );
+
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({
   extended: true, 
   limit: '100kb',
   parameterLimit: 100
 }));
+app.use(cookieParser()); // parse cookies from req.cookies
+app.use(mongoSanitize); // prevent noSQL injection
 
 // ─── Health Check ─────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {

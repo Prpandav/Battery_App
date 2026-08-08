@@ -17,11 +17,11 @@ const login = async (req, res, next) => {
 
     const { token, admin } = await authService.login(email, password);
 
-    res.cookie('adminToken', token, {
+    res.cookie("adminToken", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days matching JWT expiration
+      secure: true, // Must be true when sameSite is 'none'
+      sameSite: "none", // Allows cross-site cookie sharing between Vercel and Render
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     res.json({

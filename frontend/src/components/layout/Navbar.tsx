@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, Zap } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, APP_NAME } from '../../constants';
 import { cn } from '../../utils';
 
@@ -34,9 +34,7 @@ export function Navbar() {
             to="/"
             className="flex items-center gap-2 font-bold text-[#151e16] hover:text-[#006d34] transition-colors"
           >
-            <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#006d34] text-white">
-              <Zap className="w-4 h-4" />
-            </span>
+            <img src="/logo.png" alt="Logo" className="w-8 h-8 rounded-lg  text-white" />
             <span className="text-base leading-tight">
               {APP_NAME}
             </span>

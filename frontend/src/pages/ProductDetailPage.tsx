@@ -99,21 +99,28 @@ export default function ProductDetailPage() {
           <p className="text-[#6c7b6c] leading-relaxed mb-5">{product.tagline}</p>
 
           {/* Price Display */}
-          <div className="flex items-baseline gap-3 mb-6 p-4 rounded-xl bg-[#f3fcef] border border-[#dce5d9]">
-            <IndianRupee className="w-6 h-6 text-[#006d34] shrink-0 mb-0.5" />
-            {product.price ? (
-              <div>
-                <span className="text-4xl font-bold text-[#006d34]">
-                  {new Intl.NumberFormat('en-IN').format(product.price)}
-                </span>
-                <span className="text-sm text-[#6c7b6c] ml-2 font-medium">INR (incl. GST)</span>
-              </div>
-            ) : (
-              <div>
-                <span className="text-2xl font-bold text-[#3c4a3d]">Price on Request</span>
-                <p className="text-xs text-[#6c7b6c] mt-0.5">Contact us via WhatsApp for a custom quote</p>
-              </div>
-            )}
+          <div className="mb-6 p-4 rounded-xl bg-[#f3fcef] border border-[#dce5d9]">
+            <div className="flex items-baseline gap-3">
+              <IndianRupee className="w-6 h-6 text-[#006d34] shrink-0 mb-0.5" />
+              {product.price ? (
+                <div>
+                  <span className="text-4xl font-bold text-[#006d34]">
+                    {new Intl.NumberFormat('en-IN').format(product.price)}
+                  </span>
+                  <span className="text-sm text-[#6c7b6c] ml-2 font-medium">INR</span>
+                </div>
+              ) : (
+                <div>
+                  <span className="text-2xl font-bold text-[#3c4a3d]">Price on Request</span>
+                  <p className="text-xs text-[#6c7b6c] mt-0.5">Contact us via WhatsApp for a custom quote</p>
+                </div>
+              )}
+            </div>
+            {/* GST Invoice badge (spec §6, Phase 6) */}
+            <div className="mt-3 flex items-center gap-1.5 text-xs text-[#006d34] font-medium">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              GST Invoice Available
+            </div>
           </div>
 
           {/* Spec Table */}
@@ -121,11 +128,10 @@ export default function ProductDetailPage() {
             {Object.entries(product.specs).map(([key, value], idx) => (
               <div
                 key={key}
-                className={`flex items-center justify-between px-4 py-3 ${
-                  idx !== Object.entries(product.specs).length - 1
+                className={`flex items-center justify-between px-4 py-3 ${idx !== Object.entries(product.specs).length - 1
                     ? 'border-b border-[#dce5d9]'
                     : ''
-                }`}
+                  }`}
               >
                 <span className="text-xs font-mono font-medium text-[#6c7b6c] tracking-widest">
                   {SPEC_LABELS[key] || key.toUpperCase()}
@@ -136,8 +142,8 @@ export default function ProductDetailPage() {
           </div>
 
           {/* Actions — 2 buttons */}
-          <div className="flex flex-wrap gap-3">
-            {/* Primary: WhatsApp quote (merges pricing inquiry + WA) */}
+          <div className="flex flex-wrap gap-3 mb-5">
+            {/* Primary: WhatsApp quote */}
             <Button
               size="lg"
               onClick={() => {
@@ -150,7 +156,7 @@ export default function ProductDetailPage() {
               className="flex items-center gap-2"
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.625 1.451 5.437.002 9.861-4.416 9.863-9.848.001-2.63-1.019-5.101-2.873-6.958C16.402 1.982 13.93 1.962 12.01 1.962c-5.435 0-9.859 4.418-9.863 9.852-.001 1.97.518 3.896 1.5 5.588L2.6 21.4l4.047-1.062zm10.743-6.732c-.302-.152-1.791-.883-2.068-.984-.278-.102-.48-.152-.68.152-.2.304-.775.984-.95 1.186-.176.203-.351.228-.653.076-1.554-.78-2.662-1.285-3.722-3.11-.28-.48.28-.447.801-1.488.088-.178.044-.33-.022-.482-.066-.152-.58-1.4-.795-1.92-.21-.508-.44-.438-.6-.446-.162-.008-.347-.01-.53-.01-.185 0-.486.07-.74.354-.254.283-.97.948-.97 2.31 0 1.361.99 2.68 1.1 2.83 1.11 1.49 2.502 2.62 4.462 3.41.468.19.833.303 1.119.395.47.15.897.129 1.235.078.376-.057 1.79-.733 2.043-1.44.253-.708.253-1.317.177-1.44-.076-.123-.278-.2-.58-.352z"/>
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.625 1.451 5.437.002 9.861-4.416 9.863-9.848.001-2.63-1.019-5.101-2.873-6.958C16.402 1.982 13.93 1.962 12.01 1.962c-5.435 0-9.859 4.418-9.863 9.852-.001 1.97.518 3.896 1.5 5.588L2.6 21.4l4.047-1.062zm10.743-6.732c-.302-.152-1.791-.883-2.068-.984-.278-.102-.48-.152-.68.152-.2.304-.775.984-.95 1.186-.176.203-.351.228-.653.076-1.554-.78-2.662-1.285-3.722-3.11-.28-.48.28-.447.801-1.488.088-.178.044-.33-.022-.482-.066-.152-.58-1.4-.795-1.92-.21-.508-.44-.438-.6-.446-.162-.008-.347-.01-.53-.01-.185 0-.486.07-.74.354-.254.283-.97.948-.97 2.31 0 1.361.99 2.68 1.1 2.83 1.11 1.49 2.502 2.62 4.462 3.41.468.19.833.303 1.119.395.47.15.897.129 1.235.078.376-.057 1.79-.733 2.043-1.44.253-.708.253-1.317.177-1.44-.076-.123-.278-.2-.58-.352z" />
               </svg>
               Get Quote on WhatsApp
             </Button>
@@ -162,6 +168,32 @@ export default function ProductDetailPage() {
               </Button>
             </Link>
           </div>
+
+          {/* Trust strip — warranty + Made in Surat (Phase 6) */}
+          <div className="flex flex-wrap gap-3">
+            {product.warrantyMonths && product.warrantyMonths > 0 && (
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e7f1e4] border border-[#dce5d9] text-xs font-medium text-[#006d34]">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                {`${product.warrantyMonths} Month Warranty`}
+              </div>
+            )}
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e7f1e4] border border-[#dce5d9] text-xs font-medium text-[#006d34]">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              BMS Protected
+            </div>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e7f1e4] border border-[#dce5d9] text-xs font-medium text-[#006d34]">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              Made in Surat, Gujarat
+            </div>
+          </div>
+
+          {/* Warranty page link */}
+          <p className="mt-4 text-xs text-[#6c7b6c]">
+            <Link to="/warranty" className="text-[#006d34] hover:underline font-medium">
+              Warranty &amp; Support policy
+            </Link>{' '}
+            — contact us via WhatsApp for warranty claims or technical queries.
+          </p>
         </div>
       </div>
 

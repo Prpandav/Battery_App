@@ -1,7 +1,7 @@
 // ─── App Constants ────────────────────────────────────────────────────────────
 
-export const APP_NAME = 'Dev Lithium Battery';
-export const APP_TAGLINE = 'Precision Engineering for the Modern World';
+export const APP_NAME = 'DEV Lithium Battery';
+export const APP_TAGLINE = 'Reliable LiFePO₄ Battery Solutions for Bike Battery, Agriculture, Solar, Backup Power & Custom Applications';
 export const APP_YEAR = new Date().getFullYear();
 
 export const ROUTES = {
@@ -13,6 +13,7 @@ export const ROUTES = {
   PARTNER: '/partner',
   CUSTOM_BUILD: '/custom-build',
   PRIVACY: '/privacy',
+  WARRANTY: '/warranty',
   // Admin
   ADMIN_LOGIN: '/admin/login',
   ADMIN_DASHBOARD: '/admin',
@@ -31,15 +32,21 @@ export const NAV_LINKS = [
 ] as const;
 
 export const FOOTER_LINKS = {
-  company: [
-    { label: 'Our Story', href: ROUTES.ABOUT },
+  quickLinks: [
+    { label: 'Home', href: ROUTES.HOME },
+    { label: 'Products', href: ROUTES.PRODUCTS },
+    { label: 'Become a Dealer', href: ROUTES.PARTNER },
+    { label: 'About Us', href: ROUTES.ABOUT },
     { label: 'Contact Us', href: ROUTES.CONTACT },
-    { label: 'Partner With Us', href: ROUTES.PARTNER },
-  ],
-  support: [
-    { label: 'Technical Support', href: ROUTES.CONTACT },
-    { label: 'Custom Builds', href: ROUTES.CUSTOM_BUILD },
+    { label: 'Warranty & Support', href: ROUTES.WARRANTY },
     { label: 'Privacy Policy', href: ROUTES.PRIVACY },
+  ],
+  applications: [
+    { label: 'Bike Battery', href: `${ROUTES.PRODUCTS}?category=ebike` },
+    { label: 'Agriculture / Sprayer', href: `${ROUTES.PRODUCTS}?category=sprayer` },
+    { label: 'Solar & Backup', href: `${ROUTES.PRODUCTS}?category=solar` },
+    { label: 'Inverter / UPS', href: `${ROUTES.PRODUCTS}?category=inverter` },
+    { label: 'Custom Battery Packs', href: ROUTES.CUSTOM_BUILD },
   ],
 } as const;
 

@@ -50,15 +50,15 @@ export function WhatsAppBubble() {
           </button>
 
           <div className="pr-4">
-            <p className="font-semibold text-sm text-[#006d34]">Direct WhatsApp Support</p>
+            <p className="font-semibold text-sm text-[#006d34]">Chat with DEV Lithium Battery</p>
             <p className="text-xs text-[#3c4a3d] mt-1 leading-relaxed">
-              👋 Questions about our Lithium Batteries or custom packs? Speak directly to our engineering team!
+              Questions about our batteries or need a custom pack? Chat with us directly on WhatsApp.
             </p>
             <button
               onClick={handleClickBubble}
               className="mt-2.5 inline-flex items-center text-xs font-semibold text-[#006d34] hover:underline"
             >
-              Start Chat Now &rarr;
+              Start Chat →
             </button>
           </div>
 

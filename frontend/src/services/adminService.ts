@@ -12,12 +12,16 @@ import type {
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 export const adminAuthService = {
-  login: async (email: string, password: string): Promise<{ token: string; admin: Admin }> => {
-    const res = await api.post<ApiResponse<{ token: string; admin: Admin }>>('/auth/login', {
+  login: async (email: string, password: string): Promise<{ admin: Admin }> => {
+    const res = await api.post<ApiResponse<{ admin: Admin }>>('/auth/login', {
       email,
       password,
     });
     return res.data.data;
+  },
+
+  logout: async (): Promise<void> => {
+    await api.post('/auth/logout');
   },
 
   getMe: async (): Promise<Admin> => {

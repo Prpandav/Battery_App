@@ -35,24 +35,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isInitializing, setIsInitializing] = useState(true);
 
   /**
-   * On mount: if a token exists in localStorage, validate it by fetching /auth/me.
-   * This handles page refreshes without losing the session.
+   * On mount: check authentication status by trying to load the profile (/auth/me).
+   * Cookies are sent automatically if present.
    */
   useEffect(() => {
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      setIsInitializing(false);
-      return;
-    }
-
     adminAuthService
       .getMe()
       .then((fetchedAdmin) => {
         setAdmin(fetchedAdmin);
       })
       .catch(() => {
-        // Token is stale or invalid — clean up silently
-        localStorage.removeItem('adminToken');
+        setAdmin(null);
       })
       .finally(() => {
         setIsInitializing(false);
@@ -60,16 +53,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const { token, admin: fetchedAdmin } = await adminAuthService.login(email, password);
-    localStorage.setItem('adminToken', token);
+    const { admin: fetchedAdmin } = await adminAuthService.login(email, password);
     setAdmin(fetchedAdmin);
   }, []);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem('adminToken');
-    setAdmin(null);
-    // Hard redirect so any cached state is fully flushed
-    window.location.href = '/admin/login';
+  const logout = useCallback(async () => {
+    try {
+      await adminAuthService.logout();
+    } catch (err) {
+      console.warn('Backend logout cookie clear failed:', err);
+    } finally {
+      setAdmin(null);
+      // Hard redirect so any cached state is fully flushed
+      window.location.href = '/admin/login';
+    }
   }, []);
 
   return (

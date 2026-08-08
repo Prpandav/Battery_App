@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/admin/ProtectedRoute';
 import { ROUTES } from './constants';
 import { Suspense, lazy } from 'react';
 import { PageSpinner } from './components/ui/Spinner';
+import ScrollToTop from './utils/index';
 
 // ─── Public pages (lazy) ──────────────────────────────────────────────────────
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -29,6 +30,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <Suspense fallback={<PageSpinner />}>
           <Routes>
             {/* ── Admin routes — no public Layout, own chrome in Phase D ── */}

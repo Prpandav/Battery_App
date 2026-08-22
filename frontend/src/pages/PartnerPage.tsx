@@ -4,6 +4,7 @@ import { Button } from '../components/ui/Button';
 import { Input, Textarea, Select } from '../components/ui/Input';
 import { partnerService } from '../services';
 import { VOLUME_OPTIONS } from '../constants';
+import { useAsync } from '../hooks/useAsync';
 import type { PartnerFormData } from '../types';
 
 const INITIAL_FORM: PartnerFormData = {
@@ -27,9 +28,8 @@ const BENEFITS = [
 
 export default function PartnerPage() {
   const [form, setForm] = useState<PartnerFormData>(INITIAL_FORM);
-  const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { isLoading, error, execute } = useAsync<null>();
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -39,16 +39,11 @@ export default function PartnerPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    try {
+    await execute(async () => {
       await partnerService.submit(form);
       setSuccess(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Submission failed.');
-    } finally {
-      setIsLoading(false);
-    }
+      return null;
+    });
   };
 
   return (

@@ -1,4 +1,5 @@
 const productService = require('../services/productService');
+const { uploadImageBuffer } = require('../utils/cloudinary');
 
 /**
  * GET /api/v1/products
@@ -41,8 +42,6 @@ const createProduct = async (req, res, next) => {
     next(err);
   }
 };
-
-const { uploadImageBuffer } = require('../utils/cloudinary');
 
 /**
  * POST /api/v1/products/upload-image (admin)

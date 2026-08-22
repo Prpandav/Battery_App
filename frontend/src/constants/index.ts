@@ -72,17 +72,6 @@ export const VOLUME_OPTIONS = [
   { value: '200+', label: '200+ units' },
 ] as const;
 
-// Design tokens (mirror of Stitch design system)
-export const COLORS = {
-  primary: '#006d34',
-  primaryCta: '#00d26a',
-  background: '#f3fcef',
-  surface: '#ffffff',
-  onSurface: '#151e16',
-  secondary: '#565e74',
-  outline: '#6c7b6c',
-  error: '#ba1a1a',
-} as const;
 
 export const WHATSAPP_CONFIG = {
   number: '+91 72290 59071',

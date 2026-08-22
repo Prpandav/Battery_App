@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { ROUTES } from '../../constants';
 import {
@@ -45,7 +45,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         } md:block w-full md:w-64 bg-surface border-r border-gray-200 flex-shrink-0 flex flex-col`}
       >
         <div className="hidden md:flex h-16 items-center px-6 border-b border-gray-200">
-          <h1 className="text-xl font-bold text-primary">Dev Lithium</h1>
+          <Link to={ROUTES.ADMIN_DASHBOARD} className="text-xl font-bold text-primary"><h1>Dev Lithium</h1></Link>
         </div>
 
         <div className="p-4">

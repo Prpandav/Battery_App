@@ -11,6 +11,7 @@ import { ErrorMessage } from '../../components/ui/ErrorMessage';
 import { Badge } from '../../components/ui/Badge';
 import { Plus, Edit2, Trash2, Search, Package } from 'lucide-react';
 import { Input } from '../../components/ui/Input';
+import { formatPrice } from '../../utils';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -129,7 +130,7 @@ export default function AdminProductsPage() {
                         <span className="capitalize">{product.category}</span>
                       </td>
                       <td className="px-6 py-4">
-                        {product.price ? `$${product.price.toLocaleString()}` : '-'}
+                        {product.price ? formatPrice(product.price) : '-'}
                       </td>
                       <td className="px-6 py-4">
                         <button

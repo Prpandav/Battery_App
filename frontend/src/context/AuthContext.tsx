@@ -17,7 +17,7 @@ interface AuthContextValue {
   /** True while the initial token validation is in progress on mount */
   isInitializing: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
@@ -39,17 +39,23 @@ export function AuthProvider({ children }: AuthProviderProps) {
    * Cookies are sent automatically if present.
    */
   useEffect(() => {
-    adminAuthService
-      .getMe()
-      .then((fetchedAdmin) => {
-        setAdmin(fetchedAdmin);
-      })
-      .catch(() => {
-        setAdmin(null);
-      })
-      .finally(() => {
-        setIsInitializing(false);
-      });
+    let cancelled = false;
+
+    const checkAuth = async () => {
+      try {
+        const fetchedAdmin = await adminAuthService.getMe();
+        if (!cancelled) setAdmin(fetchedAdmin);
+      } catch {
+        if (!cancelled) setAdmin(null);
+      } finally {
+        if (!cancelled) setIsInitializing(false);
+      }
+    };
+
+    checkAuth();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {

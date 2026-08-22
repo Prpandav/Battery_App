@@ -118,10 +118,6 @@ export interface Inquiry {
   updatedAt: string;
 }
 
-export interface AdminLoginForm {
-  email: string;
-  password: string;
-}
 
 export interface DashboardStats {
   products: {

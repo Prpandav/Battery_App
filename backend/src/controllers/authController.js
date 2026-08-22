@@ -1,5 +1,5 @@
 const authService = require('../services/authService');
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { emailRegex } = require('../utils/validators');
 
 /**
  * POST /api/v1/auth/login

@@ -4,6 +4,7 @@ import { Button } from '../components/ui/Button';
 import { Input, Textarea, Select } from '../components/ui/Input';
 import { customBuildService } from '../services';
 import { CHEMISTRY_OPTIONS } from '../constants';
+import { useAsync } from '../hooks/useAsync';
 import type { CustomBuildFormData } from '../types';
 
 const INITIAL_FORM: CustomBuildFormData = {
@@ -27,9 +28,8 @@ const STEPS = [
 
 export default function CustomBuildPage() {
   const [form, setForm] = useState<CustomBuildFormData>(INITIAL_FORM);
-  const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { isLoading, error, execute } = useAsync<null>();
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -39,16 +39,11 @@ export default function CustomBuildPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    try {
+    await execute(async () => {
       await customBuildService.submit(form);
       setSuccess(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Submission failed.');
-    } finally {
-      setIsLoading(false);
-    }
+      return null;
+    });
   };
 
   return (

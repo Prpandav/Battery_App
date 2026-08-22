@@ -30,7 +30,7 @@ const getAllProducts = async ({ category, search, page = 1, limit = 20 }) => {
  */
 const getProductBySlug = async (slug) => {
   const product = await Product.findOne({ slug }).populate('relatedProducts', 'name slug tagline').lean();
-  if (!product) throw new Error('Product not found');
+  if (!product) throw Object.assign(new Error('Product not found'), { statusCode: 404 });
   return product;
 };
 

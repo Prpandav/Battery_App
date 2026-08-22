@@ -5,7 +5,7 @@ import { PageSpinner } from '../components/ui/Spinner';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import type { Product } from '../types';
-import { getWhatsAppLink } from '../utils';
+import { getWhatsAppLink, formatPrice } from '../utils';
 
 // ─── Mock product for fallback ─────────────────────────────────────────────────
 const MOCK_PRODUCT: Product = {
@@ -105,7 +105,7 @@ export default function ProductDetailPage() {
               {product.price ? (
                 <div>
                   <span className="text-4xl font-bold text-[#006d34]">
-                    {new Intl.NumberFormat('en-IN').format(product.price)}
+                    {formatPrice(product.price)}
                   </span>
                   <span className="text-sm text-[#6c7b6c] ml-2 font-medium">INR</span>
                 </div>
@@ -148,7 +148,7 @@ export default function ProductDetailPage() {
               size="lg"
               onClick={() => {
                 const priceText = product.price
-                  ? `₹${new Intl.NumberFormat('en-IN').format(product.price)}`
+                  ? formatPrice(product.price)
                   : 'price on request';
                 const msg = `Hello! I am interested in the *${product.name}* (${priceText}).\n\n• Chemistry: ${product.specs.chemistry || 'N/A'}\n• Capacity: ${product.specs.capacity || 'N/A'}\n• Voltage: ${product.specs.nominalVoltage || 'N/A'}\n\nCould you please confirm availability and delivery time?`;
                 window.open(getWhatsAppLink(msg), '_blank', 'noopener,noreferrer');

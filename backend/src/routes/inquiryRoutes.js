@@ -1,11 +1,13 @@
 const express = require('express');
 const { submitContact, submitPartner, submitCustomBuild } = require('../controllers/inquiryController');
-const { inquiryRateLimiter } = require('../middleware/rateLimiter');
 
 const router = express.Router();
 
-router.post('/contact', inquiryRateLimiter, submitContact);
-router.post('/partner', inquiryRateLimiter, submitPartner);
-router.post('/custom-build', inquiryRateLimiter, submitCustomBuild);
+// Rate limiting for inquiry routes is applied globally in server.js via:
+//   app.use("/api/v1", inquiryRateLimiter, inquiryRoutes)
+// Do NOT apply inquiryRateLimiter here again — it would run twice per request.
+router.post('/contact', submitContact);
+router.post('/partner', submitPartner);
+router.post('/custom-build', submitCustomBuild);
 
 module.exports = router;

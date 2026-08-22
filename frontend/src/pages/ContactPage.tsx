@@ -3,6 +3,7 @@ import { Phone, MapPin, Clock, Send } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input, Textarea } from '../components/ui/Input';
 import { contactService } from '../services';
+import { useAsync } from '../hooks/useAsync';
 import type { ContactFormData } from '../types';
 
 const INITIAL_FORM: ContactFormData = {
@@ -21,9 +22,8 @@ const CONTACT_INFO = [
 
 export default function ContactPage() {
   const [form, setForm] = useState<ContactFormData>(INITIAL_FORM);
-  const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { isLoading, error, execute } = useAsync<null>();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -31,17 +31,12 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    try {
+    await execute(async () => {
       await contactService.submit(form);
       setSuccess(true);
       setForm(INITIAL_FORM);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send message.');
-    } finally {
-      setIsLoading(false);
-    }
+      return null;
+    });
   };
 
   return (
@@ -119,50 +114,14 @@ export default function ContactPage() {
               className="bg-white rounded-2xl border border-[#dce5d9] p-6 lg:p-8 space-y-5"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <Input
-                  label="Full Name"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="John Doe"
-                  required
-                />
-                <Input
-                  label="Email"
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="john@company.com"
-                  required
-                />
+                <Input label="Full Name" name="name" value={form.name} onChange={handleChange} placeholder="John Doe" required />
+                <Input label="Email" name="email" type="email" value={form.email} onChange={handleChange} placeholder="john@company.com" required />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <Input
-                  label="Phone"
-                  name="phone"
-                  type="tel"
-                  value={form.phone}
-                  onChange={handleChange}
-                  placeholder="+91 98765 43210"
-                />
-                <Input
-                  label="Subject"
-                  name="subject"
-                  value={form.subject}
-                  onChange={handleChange}
-                  placeholder="Product Inquiry"
-                  required
-                />
+                <Input label="Phone" name="phone" type="tel" value={form.phone} onChange={handleChange} placeholder="+91 98765 43210" />
+                <Input label="Subject" name="subject" value={form.subject} onChange={handleChange} placeholder="Product Inquiry" required />
               </div>
-              <Textarea
-                label="Message"
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                placeholder="Tell us about your requirements..."
-                required
-              />
+              <Textarea label="Message" name="message" value={form.message} onChange={handleChange} placeholder="Tell us about your requirements..." required />
 
               {error && (
                 <p className="text-sm text-[#ba1a1a] bg-[#ffdad6] px-4 py-3 rounded-lg">
@@ -170,13 +129,7 @@ export default function ContactPage() {
                 </p>
               )}
 
-              <Button
-                type="submit"
-                isLoading={isLoading}
-                size="lg"
-                className="w-full"
-                rightIcon={<Send className="w-4 h-4" />}
-              >
+              <Button type="submit" isLoading={isLoading} size="lg" className="w-full" rightIcon={<Send className="w-4 h-4" />}>
                 Send Message
               </Button>
             </form>

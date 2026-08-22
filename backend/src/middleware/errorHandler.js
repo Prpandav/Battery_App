@@ -36,11 +36,6 @@ const errorHandler = (err, req, res, _next) => {
     return res.status(err.statusCode).json({ success: false, message: err.message });
   }
 
-  // Not found (legacy — prefer err.statusCode going forward)
-  if (err.message === 'Product not found') {
-    return res.status(404).json({ success: false, message: err.message });
-  }
-
   // Default 500
   res.status(500).json({
     success: false,

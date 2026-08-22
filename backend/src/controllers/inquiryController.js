@@ -1,5 +1,5 @@
 const inquiryService = require('../services/inquiryService');
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { emailRegex } = require('../utils/validators');
 
 /**
  * POST /api/v1/contact

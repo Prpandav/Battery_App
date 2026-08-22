@@ -7,7 +7,7 @@ import { Badge } from '../components/ui/Badge';
 import { Card, CardBody } from '../components/ui/Card';
 import { PRODUCT_CATEGORIES } from '../constants';
 import type { FilterState, ProductCategory, Product } from '../types';
-import { getWhatsAppLink } from '../utils';
+import { getWhatsAppLink, formatPrice } from '../utils';
 
 // ─── Mock Seed Data (used when API is unavailable) ────────────────────────────
 const MOCK_PRODUCTS: Product[] = [
@@ -200,7 +200,7 @@ export default function CatalogPage() {
                 <div className="mb-3">
                   {product.price ? (
                     <span className="text-xl font-bold text-[#006d34]">
-                      ₹{new Intl.NumberFormat('en-IN').format(product.price)}
+                      {formatPrice(product.price)}
                     </span>
                   ) : (
                     <span className="text-sm font-medium text-[#6c7b6c] italic">Price on Request</span>
@@ -219,7 +219,7 @@ export default function CatalogPage() {
                       e.preventDefault();
                       e.stopPropagation();
                       const priceText = product.price
-                        ? `₹${new Intl.NumberFormat('en-IN').format(product.price)}`
+                        ? formatPrice(product.price)
                         : 'price on request';
                       const msg = `Hello! I am interested in the *${product.name}* (${priceText}). Could you please confirm availability and delivery time?`;
                       window.open(getWhatsAppLink(msg), '_blank', 'noopener,noreferrer');

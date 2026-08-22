@@ -1,97 +1,140 @@
-# Dev Lithium Battery
+# DEV Lithium Battery
 
-Precision Engineering for the Modern World. A full-stack digital showcase for a lithium battery manufacturer.
+A full-stack web application for **DEV Lithium Battery** — a LiFePO₄ battery pack manufacturer based in **Surat, Gujarat, India**.
+
+🌐 **Live:** [devlithiumbattry.vercel.app](https://devlithiumbattry.vercel.app)
+🔌 **API:** [devlithiumbattery.onrender.com](https://devlithiumbattery.onrender.com)
+
+---
 
 ## Tech Stack
 
-**Frontend:**
-- React 19 + Vite
-- TypeScript
-- Tailwind CSS
-- React Router DOM v7
-- Lucide React (Icons)
+| Layer    | Tech                                              |
+|----------|---------------------------------------------------|
+| Frontend | React 19 + Vite + TypeScript + Tailwind CSS       |
+| Backend  | Node.js + Express 5 + MongoDB (Mongoose)          |
+| Auth     | JWT + bcryptjs + HTTP-only cookies                |
+| Media    | Cloudinary + Multer (stream-based uploads)        |
+| HTTP     | Axios                                             |
+| Icons    | Lucide React                                      |
+| Routing  | React Router DOM v7                               |
 
-**Backend:**
-- Node.js + Express 5
-- MongoDB (Mongoose)
-- JWT Authentication
+---
 
 ## Project Structure
 
-This repository is split into two main modules:
+```
+Battery_app/
+├── frontend/        # React + Vite app (TypeScript)
+└── backend/         # Express API (Node.js)
+```
 
-* `frontend/` - The React application
-* `backend/` - The Express API
+---
 
-## Getting Started
+## Local Development
 
 ### Prerequisites
-- Node.js (v18 or higher)
-- MongoDB running locally or a MongoDB Atlas URI
+- Node.js v18+
+- MongoDB Atlas URI (or local MongoDB)
 
-### 1. Clone the repository
-\`\`\`bash
-git clone <repository-url>
+### 1. Clone
+```bash
+git clone https://github.com/Prpandav/Battery_App.git
 cd Battery_app
-\`\`\`
+```
 
-### 2. Setup the Backend
-\`\`\`bash
+### 2. Backend setup
+```bash
 cd backend
 npm install
-\`\`\`
+```
 
-Create a `.env` file in the `backend/` directory:
-\`\`\`env
+Create `backend/.env`:
+```env
 PORT=5000
-MONGO_URI=mongodb://localhost:27017/dev_lithium
-JWT_SECRET=your_super_secret_key
+NODE_ENV=development
+MONGO_URI=your_mongodb_atlas_uri
+JWT_SECRET=your_secure_secret
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
-\`\`\`
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+```
 
-Seed the database and start the server:
-\`\`\`bash
-npm run seed  # Populates MongoDB with demo products
-npm run dev   # Starts the Express server
-\`\`\`
+```bash
+npm run dev    # starts on http://localhost:5000
+```
 
-### 3. Setup the Frontend
-Open a new terminal window:
-\`\`\`bash
+### 3. Frontend setup
+```bash
 cd frontend
 npm install
-\`\`\`
+```
 
-Create a `.env` file in the `frontend/` directory:
-\`\`\`env
+Create `frontend/.env`:
+```env
 VITE_API_URL=http://localhost:5000/api/v1
-VITE_APP_NAME="Dev Lithium Battery"
-\`\`\`
+VITE_APP_NAME=DEV Lithium Battery
+```
 
-Start the development server:
-\`\`\`bash
-npm run dev
-\`\`\`
+```bash
+npm run dev    # starts on http://localhost:5173
+```
 
-The frontend will be available at [http://localhost:5173](http://localhost:5173).
+---
+
+## Admin Panel
+
+| Environment | URL |
+|-------------|-----|
+| Local       | `http://localhost:5173/admin/login` |
+| Production  | `https://devlithiumbattry.vercel.app/admin/login` |
+
+Use the admin credentials created in your MongoDB database.
+
+---
+
+## Pages
+
+| Page            | Route           | Description                                     |
+|-----------------|-----------------|-------------------------------------------------|
+| Home            | `/`             | Hero, trust indicators, applications, FAQ       |
+| Products        | `/products`     | Catalog with filter and search                  |
+| Product Detail  | `/products/:id` | Specs, BMS features, pricing, trust badges      |
+| About           | `/about`        | Story, applications, gallery                    |
+| Custom Build    | `/custom-build` | Custom battery configuration form               |
+| Partner         | `/partner`      | Wholesale / dealer inquiry form                 |
+| Contact         | `/contact`      | Contact form and WhatsApp                       |
+| Warranty        | `/warranty`     | Warranty policy and support                     |
+| Privacy Policy  | `/privacy`      | Privacy policy                                  |
+| Admin           | `/admin`        | Product, order and inquiry management (protected)|
+
+---
 
 ## Features
 
-- **Product Catalog:** Browse high-performance battery packs with real-time filtering and debounced search inputs.
-- **Product Details:** Detailed specifications, BMS features, and application suitability.
-- **Custom Builds:** Dedicated multi-step form to request bespoke battery engineering.
-- **Wholesale Portal:** Partner inquiry forms for distributors and OEMs.
-- **Contact:** Direct communication pipeline to the engineering team.
+- **Product Catalog** — real-time filtering, debounced search, category tabs
+- **Product Detail** — full specs table, BMS features, pricing in INR, trust badges (GST invoice, warranty, BMS protected, Made in Surat)
+- **Custom Build Form** — multi-field battery configurator with WhatsApp + backend inquiry
+- **Wholesale Portal** — dealer / bulk order inquiry form
+- **Warranty & Support page** — honest policy and direct WhatsApp/phone support
+- **Gallery** — workshop and product photo section on About page
+- **Floating WhatsApp button** — fixed CTA on all pages with tooltip
+- **Admin Dashboard** — protected CRUD for products, inquiries management, image upload via Cloudinary
+- **SEO** — Open Graph, Twitter Cards, JSON-LD LocalBusiness schema, `robots.txt`, `sitemap.xml`
 
-## Production Improvements & Security Hardening
+---
 
-To ensure production-readiness, the following engineering enhancements were implemented:
-- **TypeScript Verification:** Integrated `tsc --noEmit` validation into the frontend build pipeline.
-- **API Security:** Enabled IP rate limiting via `express-rate-limit` on public contact/partnership endpoints and added strict regex email format validations at both schema and controller layers.
-- **Memory Optimization:** Refactored Cloudinary image uploads to use `streamifier` streams, preventing V8 heap memory spikes from base64 string allocations.
-- **Dynamic Image Support:** Hooked up dynamic rendering of product photos in both the catalog and product detail screens.
-- **Robust Route Handling:** Implemented database lookup by ID (`/products/id/:id`) to prevent pagination lookup crashes in the admin dashboard catalog list.
+## Production Notes
+
+- Frontend deployed on **Vercel** (auto-deploy from `main`)
+- Backend deployed on **Render** (Web Service)
+- `app.set('trust proxy', 1)` is set in `server.js` — required for correct IP identification behind Render's reverse proxy (fixes `express-rate-limit` `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR`)
+- Morgan uses `'combined'` format in production, `'dev'` locally
+- All 7 npm audit vulnerabilities resolved
+
+---
 
 ## License
-© 2026 Dev Lithium Battery. All rights reserved.
+© 2026 DEV Lithium Battery. All rights reserved.

@@ -27,6 +27,7 @@ const productSchema = new mongoose.Schema({
   },
   price: { type: Number },
   imageUrl: { type: String },
+  images: { type: [String], default: [] },
   specs: { type: specSchema, required: true },
   bmsFeatures: { type: [bmsFeatureSchema], default: [] },
   applications: { type: [String], default: [] },

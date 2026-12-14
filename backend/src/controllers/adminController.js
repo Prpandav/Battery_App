@@ -206,30 +206,38 @@ const updateProduct = async (req, res, next) => {
 };
 
 /**
+ * Extracts a Cloudinary publicId from a full upload URL.
+ * Returns null if the URL doesn't match the expected /upload/ pattern.
+ */
+const extractCloudinaryPublicId = (url) => {
+  if (!url || typeof url !== 'string') return null;
+  const urlParts = url.split('/');
+  const uploadIdx = urlParts.indexOf('upload');
+  if (uploadIdx === -1) return null;
+
+  const afterUpload = urlParts.slice(uploadIdx + 1);
+  const versionPattern = /^v\d+$/;
+  const publicIdParts = versionPattern.test(afterUpload[0])
+    ? afterUpload.slice(1)
+    : afterUpload;
+  return publicIdParts.join('/').replace(/\.[^/.]+$/, '');
+};
+
+/**
  * DELETE /api/v1/admin/products/:id
- * Deletes the DB document and removes the associated Cloudinary image if present.
+ * Deletes the DB document and removes associated Cloudinary images if present.
  */
 const deleteProduct = async (req, res, next) => {
   try {
     const deleted = await productService.deleteProduct(req.params.id);
 
-    // Best-effort Cloudinary cleanup — don't fail the request if this errors
-    if (deleted.imageUrl) {
+    // Collect unique URLs across legacy imageUrl and images[] for best-effort cleanup
+    const uniqueUrls = [...new Set([deleted.imageUrl, ...(deleted.images || [])].filter(Boolean))];
+    for (const url of uniqueUrls) {
+      const publicId = extractCloudinaryPublicId(url);
+      if (!publicId) continue;
       try {
-        // Extract publicId from the Cloudinary URL
-        // e.g. https://res.cloudinary.com/<cloud>/image/upload/v123/dev_lithium/products/abc123.jpg
-        const urlParts = deleted.imageUrl.split('/');
-        const uploadIdx = urlParts.indexOf('upload');
-        if (uploadIdx !== -1) {
-          // Skip the version segment (v123) if present
-          const afterUpload = urlParts.slice(uploadIdx + 1);
-          const versionPattern = /^v\d+$/;
-          const publicIdParts = versionPattern.test(afterUpload[0])
-            ? afterUpload.slice(1)
-            : afterUpload;
-          const publicId = publicIdParts.join('/').replace(/\.[^/.]+$/, ''); // strip extension
-          await deleteImage(publicId);
-        }
+        await deleteImage(publicId);
       } catch (cloudErr) {
         console.warn('[WARN] Cloudinary cleanup failed for deleted product:', cloudErr.message);
       }

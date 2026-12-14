@@ -23,6 +23,7 @@ export interface Product {
   category: ProductCategory;
   price?: number;
   imageUrl?: string;
+  images?: string[];
   specs: ProductSpec;
   bmsFeatures: BmsFeature[];
   applications: string[];

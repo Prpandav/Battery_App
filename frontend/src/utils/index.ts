@@ -1,5 +1,6 @@
 import type { ClassValue } from 'clsx';
 import { WHATSAPP_CONFIG } from '../constants';
+import type { Product } from '../types';
 
 /**
  * Conditionally joins class names (no external dep needed for simple use)
@@ -9,6 +10,15 @@ export function cn(...classes: ClassValue[]): string {
     .flat()
     .filter((c) => typeof c === 'string' && c.trim() !== '')
     .join(' ');
+}
+
+/**
+ * Deduplicate product cover imageUrl and multi-angle images[] in display order.
+ */
+export function getProductImages(product: Pick<Product, 'imageUrl' | 'images'>): string[] {
+  return Array.from(
+    new Set([...(product.images ?? []), ...(product.imageUrl ? [product.imageUrl] : [])].filter(Boolean))
+  );
 }
 
 /**

@@ -61,8 +61,6 @@ export const PRODUCT_CATEGORIES = [
 
 export const CHEMISTRY_OPTIONS = [
   { value: 'LiFePO4', label: 'LiFePO4 (Lithium Iron Phosphate)' },
-  { value: 'NMC', label: 'NMC (Lithium Nickel Manganese Cobalt)' },
-  { value: 'LTO', label: 'LTO (Lithium Titanate)' },
 ] as const;
 
 export const VOLUME_OPTIONS = [

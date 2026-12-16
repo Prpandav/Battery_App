@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Phone, MapPin } from 'lucide-react';
 import { APP_NAME, APP_TAGLINE, APP_YEAR, FOOTER_LINKS, ROUTES } from '../../constants';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 
 export function Footer() {
   return (
     <footer className="bg-[#2a332a] text-[#eaf3e7]">
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-12 py-14">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 pt-10 pb-24 sm:py-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
 
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
@@ -68,10 +69,7 @@ export function Footer() {
                 </a>
               </li>
               <li className="flex items-start gap-2 text-sm text-[#bbcbba]">
-                {/* WhatsApp icon */}
-                <svg viewBox="0 0 24 24" className="w-4 h-4 mt-0.5 text-[#2fe378] shrink-0 fill-current">
-                  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.625 1.451 5.437.002 9.861-4.416 9.863-9.848.001-2.63-1.019-5.101-2.873-6.958C16.402 1.982 13.93 1.962 12.01 1.962c-5.435 0-9.859 4.418-9.863 9.852-.001 1.97.518 3.896 1.5 5.588L2.6 21.4l4.047-1.062zm10.743-6.732c-.302-.152-1.791-.883-2.068-.984-.278-.102-.48-.152-.68.152-.2.304-.775.984-.95 1.186-.176.203-.351.228-.653.076-1.554-.78-2.662-1.285-3.722-3.11-.28-.48.28-.447.801-1.488.088-.178.044-.33-.022-.482-.066-.152-.58-1.4-.795-1.92-.21-.508-.44-.438-.6-.446-.162-.008-.347-.01-.53-.01-.185 0-.486.07-.74.354-.254.283-.97.948-.97 2.31 0 1.361.99 2.68 1.1 2.83 1.11 1.49 2.502 2.62 4.462 3.41.468.19.833.303 1.119.395.47.15.897.129 1.235.078.376-.057 1.79-.733 2.043-1.44.253-.708.253-1.317.177-1.44-.076-.123-.278-.2-.58-.352z"/>
-                </svg>
+                <WhatsAppIcon className="w-4 h-4 mt-0.5 text-[#2fe378]" />
                 <a
                   href="https://wa.me/917229059071?text=Hello%20DEV%20Lithium%20Battery%2C%20I%20have%20an%20enquiry."
                   target="_blank"

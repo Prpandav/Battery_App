@@ -56,6 +56,15 @@
     animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
+  /* Hide scrollbars cleanly for mobile horizontal chip rails */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 6px;

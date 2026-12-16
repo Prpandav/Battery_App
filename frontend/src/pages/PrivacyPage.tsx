@@ -37,18 +37,18 @@ const SECTIONS = [
 
 export default function PrivacyPage() {
   return (
-    <div className="max-w-[800px] mx-auto px-6 lg:px-12 py-14">
-      <div className="mb-10">
+    <div className="max-w-[800px] mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10">
+      <div className="mb-7 sm:mb-9">
         <p className="text-xs font-mono font-medium tracking-widest text-[#006d34] uppercase mb-2">
           Legal
         </p>
-        <h1 className="text-3xl font-bold text-[#151e16]">Privacy Policy</h1>
-        <p className="text-sm text-[#6c7b6c] mt-3">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#151e16]">Privacy Policy</h1>
+        <p className="text-xs sm:text-sm text-[#6c7b6c] mt-2">
           Last updated: {APP_YEAR} · {APP_NAME}
         </p>
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-6">
         {SECTIONS.map(({ title, content }) => (
           <section key={title}>
             <h2 className="text-lg font-semibold text-[#151e16] mb-3">{title}</h2>

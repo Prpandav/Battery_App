@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Phone, MessageCircle, AlertTriangle } from 'lucide-react';
-import { APP_NAME, APP_YEAR } from '../constants';
+import { CheckCircle2, Phone, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { APP_NAME, APP_YEAR, ROUTES, WHATSAPP_CONFIG } from '../constants';
+import { getWhatsAppLink } from '../utils';
 
 const WARRANTY_POINTS = [
   'Warranty applies to manufacturing defects in the battery pack and BMS under normal operating conditions.',
@@ -15,107 +17,111 @@ const WARRANTY_POINTS = [
 const SUPPORT_ITEMS = [
   {
     title: 'Charger Compatibility',
-    desc: 'Guidance on selecting the correct charger for your specific battery voltage and configuration.',
+    desc: 'Guidance on choosing the correct charger voltage for your LiFePO₄ battery pack.',
   },
   {
     title: 'Battery Usage',
-    desc: 'Advice on correct usage, storage, and care of your LiFePO₄ battery pack.',
+    desc: 'Clear advice on proper usage, charging, and storage of your battery pack.',
   },
   {
     title: 'Warranty Claims',
-    desc: 'Assistance with assessing and processing warranty claims for manufacturing defects.',
+    desc: 'Fast help with checking and processing warranty claims for manufacturing issues.',
   },
   {
     title: 'Technical Questions',
-    desc: 'Technical support for voltage, capacity, BMS behaviour, and compatibility questions.',
+    desc: 'Support for voltage, capacity, BMS cut-off behavior, and bike or pump fitment.',
   },
 ];
 
 export default function WarrantyPage() {
   return (
-    <div className="max-w-[800px] mx-auto px-6 lg:px-12 py-14">
-      {/* Header */}
-      <div className="mb-10">
-        <p className="text-xs font-mono font-medium tracking-widest text-[#006d34] uppercase mb-2">
-          Policy
+    <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10">
+      {/* Compact Header */}
+      <header className="mb-7 sm:mb-9">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e7f1e4] border border-[#bbcbba] text-[11px] font-mono font-semibold text-[#006d34] uppercase tracking-wider mb-2.5">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          Policy &amp; Support
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#151e16] tracking-tight">
+          Warranty &amp; Support
+        </h1>
+        <p className="text-xs sm:text-sm text-[#6c7b6c] mt-1.5 font-mono">
+          {APP_NAME} · Updated {APP_YEAR}
         </p>
-        <h1 className="text-3xl font-bold text-[#151e16]">Warranty & Support</h1>
-        <p className="text-sm text-[#6c7b6c] mt-3">
-          {APP_NAME} · Last updated {APP_YEAR}
-        </p>
-      </div>
+      </header>
 
       {/* Warranty Policy */}
-      <section className="mb-10">
-        <h2 className="text-xl font-semibold text-[#151e16] mb-4">Warranty Policy</h2>
-        <div className="space-y-3">
+      <section className="mb-8 sm:mb-10">
+        <h2 className="text-lg sm:text-xl font-bold text-[#151e16] mb-3.5">Warranty Policy</h2>
+        <div className="space-y-2.5 sm:space-y-3">
           {WARRANTY_POINTS.map((point, i) => (
-            <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-[#f3fcef] border border-[#dce5d9]">
+            <div
+              key={i}
+              className="flex items-start gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#dce5d9] shadow-sm"
+            >
               <CheckCircle2 className="w-4 h-4 text-[#006d34] mt-0.5 shrink-0" />
-              <p className="text-sm text-[#3c4a3d] leading-relaxed">{point}</p>
+              <p className="text-xs sm:text-sm text-[#3c4a3d] leading-relaxed">{point}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-5 flex items-start gap-3 p-4 rounded-xl bg-[#fef3c7] border border-[#f59e0b]/30">
+        <div className="mt-4 flex items-start gap-3 p-3.5 sm:p-4 rounded-xl bg-[#fef3c7] border border-[#f59e0b]/30">
           <AlertTriangle className="w-4 h-4 text-[#d97706] mt-0.5 shrink-0" />
-          <p className="text-sm text-[#92400e] leading-relaxed">
-            <strong>Important:</strong> Always use the charger and voltage recommended for your
-            specific battery at the time of purchase. Using an incompatible charger can cause
-            damage that is not covered under warranty.
+          <p className="text-xs sm:text-sm text-[#92400e] leading-relaxed">
+            <strong>Important:</strong> Always use the recommended charger and voltage for your
+            specific battery. Using an incompatible charger can cause damage not covered under
+            warranty.
           </p>
         </div>
       </section>
 
       {/* Support */}
-      <section className="mb-10">
-        <h2 className="text-xl font-semibold text-[#151e16] mb-2">Customer Support</h2>
-        <p className="text-sm text-[#6c7b6c] mb-5">
-          DEV Lithium Battery provides direct customer support for all battery-related questions.
-          Contact us via WhatsApp or phone for the fastest response.
+      <section className="mb-8 sm:mb-10">
+        <h2 className="text-lg sm:text-xl font-bold text-[#151e16] mb-1.5">Customer Support</h2>
+        <p className="text-xs sm:text-sm text-[#6c7b6c] mb-4">
+          Contact DEV Lithium Battery directly on WhatsApp or phone for the fastest support.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-5">
           {SUPPORT_ITEMS.map(({ title, desc }) => (
-            <div key={title} className="p-4 rounded-xl bg-white border border-[#dce5d9]">
+            <div key={title} className="p-4 rounded-xl bg-white border border-[#dce5d9] shadow-sm">
               <h3 className="font-semibold text-[#151e16] text-sm mb-1">{title}</h3>
               <p className="text-xs text-[#6c7b6c] leading-relaxed">{desc}</p>
             </div>
           ))}
         </div>
 
-        {/* Contact options */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        {/* Mobile-friendly Contact CTAs */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <a
-            href="https://wa.me/917229059071?text=Hello%20DEV%20Lithium%20Battery%2C%20I%20have%20a%20warranty%20or%20support%20query."
+            href={getWhatsAppLink('Hello DEV Lithium Battery, I have a warranty or support query.')}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#25D366] text-white font-medium text-sm hover:bg-[#1fb359] transition-colors"
+            className="min-h-[46px] flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] text-white font-semibold text-sm hover:bg-[#1fb359] active:scale-[0.98] transition-all shadow-sm"
           >
-            <MessageCircle className="w-4 h-4" />
+            <WhatsAppIcon />
             WhatsApp Support
           </a>
           <a
-            href="tel:+917229059071"
-            className="flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#dce5d9] bg-white text-[#151e16] font-medium text-sm hover:bg-[#f3fcef] transition-colors"
+            href={`tel:${WHATSAPP_CONFIG.number.replace(/\s+/g, '')}`}
+            className="min-h-[46px] flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-[#dce5d9] bg-white text-[#151e16] font-semibold text-sm hover:bg-[#f3fcef] active:scale-[0.98] transition-all shadow-sm"
           >
             <Phone className="w-4 h-4 text-[#006d34]" />
-            +91 7229059071
+            {WHATSAPP_CONFIG.number}
           </a>
         </div>
       </section>
 
-      {/* Disclaimer */}
-      <section className="pt-6 border-t border-[#dce5d9]">
+      {/* Footer Note */}
+      <section className="pt-5 border-t border-[#dce5d9]">
         <p className="text-xs text-[#6c7b6c] leading-relaxed">
-          DEV Lithium Battery reserves the right to update this warranty policy at any time.
-          For any warranty or support concerns, please contact us directly via WhatsApp or phone.
-          Return to{' '}
-          <Link to="/products" className="text-[#006d34] hover:underline">
+          DEV Lithium Battery reserves the right to update this warranty policy at any time. For any
+          warranty or support queries, reach us directly via WhatsApp or phone. Go to{' '}
+          <Link to={ROUTES.PRODUCTS} className="text-[#006d34] font-medium hover:underline">
             Products
           </Link>{' '}
           or{' '}
-          <Link to="/contact" className="text-[#006d34] hover:underline">
+          <Link to={ROUTES.CONTACT} className="text-[#006d34] font-medium hover:underline">
             Contact Us
           </Link>
           .

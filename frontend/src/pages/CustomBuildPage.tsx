@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input, Textarea } from '../components/ui/Input';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { customBuildService } from '../services';
 import { CHEMISTRY_OPTIONS } from '../constants';
 import { useAsync } from '../hooks/useAsync';
@@ -134,7 +135,7 @@ export default function CustomBuildPage() {
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-8">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-5 sm:py-8">
       {/* Page Header */}
       <header className="mb-6 sm:mb-7">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e7f1e4] border border-[#bbcbba] text-[11px] font-mono font-semibold text-[#006d34] uppercase tracking-wider mb-2.5">
@@ -351,7 +352,7 @@ export default function CustomBuildPage() {
                           key={v}
                           type="button"
                           onClick={() => setField('voltage', v)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border transition-all duration-150 active:scale-95 ${
+                          className={`px-3 py-1.5 min-h-[34px] rounded-lg text-[11px] font-mono font-semibold border transition-all duration-150 active:scale-95 ${
                             active
                               ? 'bg-[#006d34] text-white border-[#006d34] shadow-sm'
                               : 'bg-[#f9fdf7] text-[#3c4a3d] border-[#dce5d9] hover:border-[#006d34] hover:text-[#006d34]'
@@ -382,7 +383,7 @@ export default function CustomBuildPage() {
                           key={ah}
                           type="button"
                           onClick={() => setField('capacity', ah)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border transition-all duration-150 active:scale-95 ${
+                          className={`px-3 py-1.5 min-h-[34px] rounded-lg text-[11px] font-mono font-semibold border transition-all duration-150 active:scale-95 ${
                             active
                               ? 'bg-[#006d34] text-white border-[#006d34] shadow-sm'
                               : 'bg-[#f9fdf7] text-[#3c4a3d] border-[#dce5d9] hover:border-[#006d34] hover:text-[#006d34]'
@@ -443,7 +444,7 @@ export default function CustomBuildPage() {
                         key={preset}
                         type="button"
                         onClick={() => setField('application', preset)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all duration-150 active:scale-95 ${
+                        className={`px-3 py-1.5 min-h-[34px] rounded-full text-[11px] font-medium border transition-all duration-150 active:scale-95 ${
                           active
                             ? 'bg-[#006d34] text-white border-[#006d34]'
                             : 'bg-[#f9fdf7] text-[#3c4a3d] border-[#dce5d9] hover:border-[#006d34] hover:text-[#006d34]'
@@ -472,7 +473,7 @@ export default function CustomBuildPage() {
                         key={qty}
                         type="button"
                         onClick={() => setField('quantity', qty)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all duration-150 active:scale-95 ${
+                        className={`px-3 py-1.5 min-h-[34px] rounded-full text-[11px] font-medium border transition-all duration-150 active:scale-95 ${
                           active
                             ? 'bg-[#006d34] text-white border-[#006d34]'
                             : 'bg-[#f9fdf7] text-[#3c4a3d] border-[#dce5d9] hover:border-[#006d34] hover:text-[#006d34]'
@@ -672,11 +673,9 @@ export default function CustomBuildPage() {
               <button
                 type="button"
                 onClick={() => handleWhatsAppDiscuss(form)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00d26a] text-[#151e16] text-xs sm:text-sm font-bold hover:bg-[#2fe378] active:scale-[0.98] transition-all"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00d26a] text-[#151e16] text-xs sm:text-sm font-bold hover:bg-[#2fe378] active:scale-[0.98] transition-all"
               >
-                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current shrink-0">
-                  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.625 1.451 5.437.002 9.861-4.416 9.863-9.848.001-2.63-1.019-5.101-2.873-6.958C16.402 1.982 13.93 1.962 12.01 1.962c-5.435 0-9.859 4.418-9.863 9.852-.001 1.97.518 3.896 1.5 5.588L2.6 21.4l4.047-1.062zm10.743-6.732c-.302-.152-1.791-.883-2.068-.984-.278-.102-.48-.152-.68.152-.2.304-.775.984-.95 1.186-.176.203-.351.228-.653.076-1.554-.78-2.662-1.285-3.722-3.11-.28-.48.28-.447.801-1.488.088-.178.044-.33-.022-.482-.066-.152-.58-1.4-.795-1.92-.21-.508-.44-.438-.6-.446-.162-.008-.347-.01-.53-.01-.185 0-.486.07-.74.354-.254.283-.97.948-.97 2.31 0 1.361.99 2.68 1.1 2.83 1.11 1.49 2.502 2.62 4.462 3.41.468.19.833.303 1.119.395.47.15.897.129 1.235.078.376-.057 1.79-.733 2.043-1.44.253-.708.253-1.317.177-1.44-.076-.123-.278-.2-.58-.352z" />
-                </svg>
+                <WhatsAppIcon />
                 Chat on WhatsApp with Specs
               </button>
             </div>

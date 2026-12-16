@@ -27,7 +27,7 @@ export function Input({ label, error, hint, icon, className, id, ...rest }: Inpu
         <input
           id={inputId}
           className={cn(
-            'w-full rounded-lg border border-[#bbcbba] bg-white px-4 py-2.5 text-sm text-[#151e16] placeholder:text-[#6c7b6c]',
+            'w-full rounded-lg border border-[#bbcbba] bg-white px-4 py-2.5 text-base sm:text-sm text-[#151e16] placeholder:text-[#6c7b6c]',
             icon && 'pl-9',
             'transition-colors duration-150 focus:outline-none focus:border-[#006d34] focus:ring-2 focus:ring-[#006d34]/20',
             error && 'border-[#ba1a1a] focus:border-[#ba1a1a] focus:ring-[#ba1a1a]/20',
@@ -61,7 +61,7 @@ export function Select({ label, error, options, className, id, ...rest }: Select
       <select
         id={selectId}
         className={cn(
-          'w-full rounded-lg border border-[#bbcbba] bg-white px-4 py-2.5 text-sm text-[#151e16]',
+          'w-full rounded-lg border border-[#bbcbba] bg-white px-4 py-2.5 text-base sm:text-sm text-[#151e16]',
           'transition-colors duration-150 focus:outline-none focus:border-[#006d34] focus:ring-2 focus:ring-[#006d34]/20',
           error && 'border-[#ba1a1a]',
           className,
@@ -98,7 +98,7 @@ export function Textarea({ label, error, className, id, ...rest }: TextareaProps
         id={textareaId}
         rows={4}
         className={cn(
-          'w-full rounded-lg border border-[#bbcbba] bg-white px-4 py-2.5 text-sm text-[#151e16] placeholder:text-[#6c7b6c] resize-y',
+          'w-full rounded-lg border border-[#bbcbba] bg-white px-4 py-2.5 text-base sm:text-sm text-[#151e16] placeholder:text-[#6c7b6c] resize-y',
           'transition-colors duration-150 focus:outline-none focus:border-[#006d34] focus:ring-2 focus:ring-[#006d34]/20',
           error && 'border-[#ba1a1a]',
           className,

@@ -16,6 +16,7 @@ import { useProduct } from '../hooks/useProducts';
 import { PageSpinner } from '../components/ui/Spinner';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { ProductImageGallery } from '../components/products/ProductImageGallery';
 import { PRODUCT_CATEGORIES, ROUTES, WHATSAPP_CONFIG } from '../constants';
 import type { Product } from '../types';
@@ -127,7 +128,7 @@ export default function ProductDetailPage() {
   ].filter((item) => Boolean(item.value));
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-4 sm:py-6">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-4 sm:py-6">
       {/* Compact Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-[#6c7b6c] mb-4 sm:mb-5">
         <Link
@@ -287,11 +288,9 @@ export default function ProductDetailPage() {
             <Button
               size="lg"
               onClick={handleWhatsAppQuote}
+              leftIcon={<WhatsAppIcon />}
               className="w-full justify-center"
             >
-              <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current shrink-0">
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.625 1.451 5.437.002 9.861-4.416 9.863-9.848.001-2.63-1.019-5.101-2.873-6.958C16.402 1.982 13.93 1.962 12.01 1.962c-5.435 0-9.859 4.418-9.863 9.852-.001 1.97.518 3.896 1.5 5.588L2.6 21.4l4.047-1.062zm10.743-6.732c-.302-.152-1.791-.883-2.068-.984-.278-.102-.48-.152-.68.152-.2.304-.775.984-.95 1.186-.176.203-.351.228-.653.076-1.554-.78-2.662-1.285-3.722-3.11-.28-.48.28-.447.801-1.488.088-.178.044-.33-.022-.482-.066-.152-.58-1.4-.795-1.92-.21-.508-.44-.438-.6-.446-.162-.008-.347-.01-.53-.01-.185 0-.486.07-.74.354-.254.283-.97.948-.97 2.31 0 1.361.99 2.68 1.1 2.83 1.11 1.49 2.502 2.62 4.462 3.41.468.19.833.303 1.119.395.47.15.897.129 1.235.078.376-.057 1.79-.733 2.043-1.44.253-.708.253-1.317.177-1.44-.076-.123-.278-.2-.58-.352z" />
-              </svg>
               Get Quote on WhatsApp
             </Button>
 
@@ -341,14 +340,14 @@ export default function ProductDetailPage() {
         <div
           role="tablist"
           aria-label="Product technical details"
-          className="flex items-center gap-1.5 overflow-x-auto bg-[#f3fcef] border-b border-[#dce5d9] px-3 py-2.5 sm:px-5"
+          className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide bg-[#f3fcef] border-b border-[#dce5d9] px-3 py-2.5 sm:px-5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'specs'}
             onClick={() => setActiveTab('specs')}
-            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+            className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
               activeTab === 'specs'
                 ? 'bg-[#006d34] text-white shadow-sm'
                 : 'text-[#3c4a3d] hover:bg-[#e7f1e4] hover:text-[#006d34]'
@@ -363,7 +362,7 @@ export default function ProductDetailPage() {
               role="tab"
               aria-selected={activeTab === 'bms'}
               onClick={() => setActiveTab('bms')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
                 activeTab === 'bms'
                   ? 'bg-[#006d34] text-white shadow-sm'
                   : 'text-[#3c4a3d] hover:bg-[#e7f1e4] hover:text-[#006d34]'
@@ -385,7 +384,7 @@ export default function ProductDetailPage() {
             role="tab"
             aria-selected={activeTab === 'applications'}
             onClick={() => setActiveTab('applications')}
-            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+            className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
               activeTab === 'applications'
                 ? 'bg-[#006d34] text-white shadow-sm'
                 : 'text-[#3c4a3d] hover:bg-[#e7f1e4] hover:text-[#006d34]'
@@ -420,10 +419,10 @@ export default function ProductDetailPage() {
                       key={key}
                       className="flex items-center justify-between gap-4 bg-white px-4 py-3"
                     >
-                      <span className="text-xs font-mono font-medium text-[#6c7b6c] uppercase tracking-wider">
+                      <span className="text-xs font-mono font-medium text-[#6c7b6c] uppercase tracking-wider shrink-0">
                         {SPEC_LABELS[key] || key}
                       </span>
-                      <span className="text-sm font-semibold text-[#151e16] text-right">
+                      <span className="text-sm font-semibold text-[#151e16] text-right break-words min-w-0">
                         {value}
                       </span>
                     </div>

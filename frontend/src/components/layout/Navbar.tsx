@@ -27,15 +27,15 @@ export function Navbar() {
           : 'bg-white border-b border-[#dce5d9]',
       )}
     >
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center gap-2 font-bold text-[#151e16] hover:text-[#006d34] transition-colors"
+            className="flex items-center gap-2 font-bold text-[#151e16] hover:text-[#006d34] transition-colors shrink-0"
           >
-            <img src="/logo.png" alt="Logo" className="w-8 h-8 rounded-lg  text-white" />
-            <span className="text-base leading-tight">
+            <img src="/logo.png" alt="Logo" className="w-8 h-8 rounded-lg object-contain" />
+            <span className="text-sm sm:text-base leading-tight whitespace-nowrap">
               {APP_NAME}
             </span>
           </Link>
@@ -79,9 +79,11 @@ export function Navbar() {
 
           {/* Mobile Menu Toggle */}
           <button
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-[#f3fcef] transition-colors text-[#151e16]"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-lg hover:bg-[#f3fcef] active:scale-95 transition-all text-[#151e16]"
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isOpen}
           >
             {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -90,7 +92,7 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden border-t border-[#dce5d9] bg-white">
+        <div className="md:hidden border-t border-[#dce5d9] bg-white max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-lg">
           <nav className="flex flex-col px-4 py-3 gap-1">
             {NAV_LINKS.map((link) => (
               <NavLink

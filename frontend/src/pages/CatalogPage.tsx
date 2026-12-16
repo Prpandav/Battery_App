@@ -13,6 +13,7 @@ import { useProducts } from '../hooks/useProducts';
 import { PageSpinner } from '../components/ui/Spinner';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { PRODUCT_CATEGORIES, ROUTES } from '../constants';
 import type { FilterState, ProductCategory, Product } from '../types';
 import { getWhatsAppLink, formatPrice, getProductImages } from '../utils';
@@ -110,8 +111,11 @@ export default function CatalogPage() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  const rawCategory = searchParams.get('category');
+  const normalizedCategory = rawCategory === 'bike' ? 'ebike' : rawCategory;
+
   const filters: FilterState = {
-    category: (searchParams.get('category') as ProductCategory) || 'all',
+    category: (normalizedCategory as ProductCategory) || 'all',
     search: debouncedSearch,
   };
 
@@ -164,7 +168,7 @@ export default function CatalogPage() {
   const hasActiveFilters = filters.category !== 'all' || searchInput.trim() !== '';
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-8">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-5 sm:py-8">
       {/* Compact MNC Catalog Header */}
       <header className="mb-5 sm:mb-7">
         <p className="text-[11px] font-mono font-semibold tracking-widest text-[#006d34] uppercase mb-1.5">
@@ -180,21 +184,19 @@ export default function CatalogPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap sm:flex-nowrap w-full lg:w-auto items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={handleWholesaleListRequest}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#bbcbba] text-xs sm:text-sm font-semibold text-[#151e16] hover:border-[#006d34] hover:text-[#006d34] hover:bg-[#f3fcef] transition-colors shadow-sm"
+              className="flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#bbcbba] text-xs sm:text-sm font-semibold text-[#151e16] hover:border-[#006d34] hover:text-[#006d34] hover:bg-[#f3fcef] transition-colors shadow-sm"
             >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current text-[#25D366] shrink-0">
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.625 1.451 5.437.002 9.861-4.416 9.863-9.848.001-2.63-1.019-5.101-2.873-6.958C16.402 1.982 13.93 1.962 12.01 1.962c-5.435 0-9.859 4.418-9.863 9.852-.001 1.97.518 3.896 1.5 5.588L2.6 21.4l4.047-1.062zm10.743-6.732c-.302-.152-1.791-.883-2.068-.984-.278-.102-.48-.152-.68.152-.2.304-.775.984-.95 1.186-.176.203-.351.228-.653.076-1.554-.78-2.662-1.285-3.722-3.11-.28-.48.28-.447.801-1.488.088-.178.044-.33-.022-.482-.066-.152-.58-1.4-.795-1.92-.21-.508-.44-.438-.6-.446-.162-.008-.347-.01-.53-.01-.185 0-.486.07-.74.354-.254.283-.97.948-.97 2.31 0 1.361.99 2.68 1.1 2.83 1.11 1.49 2.502 2.62 4.462 3.41.468.19.833.303 1.119.395.47.15.897.129 1.235.078.376-.057 1.79-.733 2.043-1.44.253-.708.253-1.317.177-1.44-.076-.123-.278-.2-.58-.352z" />
-              </svg>
+              <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
               Wholesale Price List
             </button>
 
             <Link
               to={ROUTES.CUSTOM_BUILD}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#006d34] text-white text-xs sm:text-sm font-semibold hover:bg-[#005a2b] transition-colors shadow-sm"
+              className="flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#006d34] text-white text-xs sm:text-sm font-semibold hover:bg-[#005a2b] transition-colors shadow-sm"
             >
               Custom Pack
               <ArrowRight className="w-3.5 h-3.5" />
@@ -215,7 +217,7 @@ export default function CatalogPage() {
               placeholder="Search by model, voltage, Ah, or application..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 rounded-xl border border-[#dce5d9] bg-[#f9fdf7] text-sm text-[#151e16] placeholder:text-[#6c7b6c] focus:outline-none focus:bg-white focus:border-[#006d34] focus:ring-2 focus:ring-[#006d34]/15 transition-all"
+              className="w-full pl-9 pr-9 py-2.5 sm:py-2 rounded-xl border border-[#dce5d9] bg-[#f9fdf7] text-base sm:text-sm text-[#151e16] placeholder:text-[#6c7b6c] focus:outline-none focus:bg-white focus:border-[#006d34] focus:ring-2 focus:ring-[#006d34]/15 transition-all"
             />
             {searchInput && (
               <button
@@ -225,16 +227,16 @@ export default function CatalogPage() {
                   setDebouncedSearch('');
                 }}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-[#6c7b6c] hover:text-[#151e16] hover:bg-[#e7f1e4]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-[#6c7b6c] hover:text-[#151e16] hover:bg-[#e7f1e4]"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
           {/* Count + Sort */}
           <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-            <span className="text-xs font-mono text-[#6c7b6c] px-2.5 py-1.5 rounded-lg bg-[#f3fcef] border border-[#dce5d9]">
+            <span className="text-xs font-mono text-[#6c7b6c] px-2.5 py-2 rounded-lg bg-[#f3fcef] border border-[#dce5d9]">
               {filtered.length} {filtered.length === 1 ? 'Pack' : 'Packs'}
             </span>
 
@@ -242,7 +244,7 @@ export default function CatalogPage() {
               aria-label="Sort products"
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as SortOrder)}
-              className="px-3 py-2 rounded-xl border border-[#dce5d9] bg-white text-xs sm:text-sm font-medium text-[#151e16] focus:outline-none focus:border-[#006d34]"
+              className="px-3 py-2 min-h-[42px] rounded-xl border border-[#dce5d9] bg-white text-base sm:text-sm font-medium text-[#151e16] focus:outline-none focus:border-[#006d34]"
             >
               <option value="featured">Sort: Featured</option>
               <option value="price-asc">Price: Low to High</option>
@@ -252,13 +254,13 @@ export default function CatalogPage() {
         </div>
 
         {/* Category Pills — single-line horizontal swipe on mobile, wrapped on desktop */}
-        <div className="flex items-center gap-2 overflow-x-auto sm:flex-wrap pt-3 mt-3 border-t border-[#eef5ec] pb-0.5 sm:pb-0">
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide sm:flex-wrap pt-3 mt-3 border-t border-[#eef5ec]">
           {PRODUCT_CATEGORIES.map((cat) => (
             <button
               key={cat.value}
               type="button"
               onClick={() => handleCategoryChange(cat.value)}
-              className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border whitespace-nowrap shrink-0 transition-all duration-150 ${
+              className={`px-3.5 py-2 sm:py-1.5 min-h-[36px] rounded-full text-xs sm:text-sm font-medium border whitespace-nowrap shrink-0 transition-all duration-150 active:scale-95 ${
                 filters.category === cat.value
                   ? 'bg-[#006d34] text-white border-[#006d34] shadow-sm'
                   : 'bg-[#f9fdf7] text-[#3c4a3d] border-[#dce5d9] hover:border-[#006d34] hover:text-[#006d34]'
@@ -443,12 +445,10 @@ export default function CatalogPage() {
                             const msg = `Hello! I am interested in the *${product.name}* (${priceText}). Could you please confirm availability and delivery time?`;
                             window.open(getWhatsAppLink(msg), '_blank', 'noopener,noreferrer');
                           }}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#f3fcef] border border-[#006d34]/30 text-xs font-semibold text-[#006d34] hover:bg-[#006d34] hover:text-white transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#f3fcef] border border-[#006d34]/30 text-xs font-semibold text-[#006d34] hover:bg-[#006d34] hover:text-white transition-colors"
                           aria-label={`Ask about ${product.name} on WhatsApp`}
                         >
-                          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current shrink-0">
-                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.457L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.625 1.451 5.437.002 9.861-4.416 9.863-9.848.001-2.63-1.019-5.101-2.873-6.958C16.402 1.982 13.93 1.962 12.01 1.962c-5.435 0-9.859 4.418-9.863 9.852-.001 1.97.518 3.896 1.5 5.588L2.6 21.4l4.047-1.062zm10.743-6.732c-.302-.152-1.791-.883-2.068-.984-.278-.102-.48-.152-.68.152-.2.304-.775.984-.95 1.186-.176.203-.351.228-.653.076-1.554-.78-2.662-1.285-3.722-3.11-.28-.48.28-.447.801-1.488.088-.178.044-.33-.022-.482-.066-.152-.58-1.4-.795-1.92-.21-.508-.44-.438-.6-.446-.162-.008-.347-.01-.53-.01-.185 0-.486.07-.74.354-.254.283-.97.948-.97 2.31 0 1.361.99 2.68 1.1 2.83 1.11 1.49 2.502 2.62 4.462 3.41.468.19.833.303 1.119.395.47.15.897.129 1.235.078.376-.057 1.79-.733 2.043-1.44.253-.708.253-1.317.177-1.44-.076-.123-.278-.2-.58-.352z" />
-                          </svg>
+                          <WhatsAppIcon className="w-3.5 h-3.5" />
                           Quote
                         </button>
 

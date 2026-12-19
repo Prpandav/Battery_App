@@ -18,16 +18,17 @@ import {
 } from 'lucide-react';
 import { Card, CardBody } from '../components/ui/Card';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
-import { APP_NAME, APP_YEAR, ROUTES, WHATSAPP_CONFIG } from '../constants';
+import {
+  APP_YEAR,
+  BATTERY_STANDARDS,
+  CANONICAL_CATEGORIES,
+  COMPANY_INFO,
+  ROUTES,
+} from '../constants';
 import { getWhatsAppLink } from '../utils';
 
-// ─── Interactive Warranty Helper Options ──────────────────────────────────────
-const BATTERY_TYPES = [
-  '2W Self-Start Bike',
-  'Agri Sprayer Pump',
-  'Solar / Inverter Pack',
-  'Custom LiFePO₄ Pack',
-];
+// ─── Interactive Warranty Helper Options (Canonical Categories) ───────────────
+const BATTERY_TYPES = CANONICAL_CATEGORIES.map((cat) => cat.label);
 
 const ISSUE_OPTIONS = [
   'Not Charging',
@@ -40,10 +41,10 @@ const ISSUE_OPTIONS = [
 type CoverageTab = 'all' | 'covered' | 'not-covered';
 
 const COVERED_ITEMS = [
-  'Manufacturing defects in LiFePO₄ cells or internal wiring under normal use.',
+  `Manufacturing defects in ${BATTERY_STANDARDS.chemistry} cells or internal wiring under normal use.`,
   'Built-in Smart BMS faults occurring under rated voltage and load conditions.',
   'Verified capacity or voltage faults within your battery’s stated warranty period.',
-  'Workmanship issues inspected and confirmed by our Surat technical team.',
+  `Workmanship issues inspected and confirmed by our ${COMPANY_INFO.city} technical team.`,
 ];
 
 const NOT_COVERED_ITEMS = [
@@ -52,6 +53,18 @@ const NOT_COVERED_ITEMS = [
   'Water damage, rain exposure, submerged packs, or severe short-circuit misuse.',
   'Opening, cutting, or modifying the sealed battery pack or BMS wiring.',
   'Resold or second-hand units (warranty stays valid only for the original buyer).',
+];
+
+// ─── Battery Safety & Care Rules (Single Official Owner — Moved from Home) ────
+const SAFETY_TIPS = [
+  `Always use a ${BATTERY_STANDARDS.chemistry} charger matched to your battery voltage.`,
+  'Keep battery terminals covered and never short-circuit + and -.',
+  'Avoid dropping, crushing, or puncturing the battery case.',
+  'Keep the battery away from open flames, sparks, or high heat.',
+  'Never open or modify the sealed battery pack or BMS wiring.',
+  'Stop using the battery if you notice swelling, heat, or damage.',
+  'Store in a cool, dry place away from standing water and rain.',
+  `Message our ${COMPANY_INFO.city} support team on WhatsApp if you have any doubt.`,
 ];
 
 // ─── 3-Step Claim Flow ────────────────────────────────────────────────────────
@@ -66,7 +79,7 @@ const CLAIM_STEPS = [
     num: '02',
     icon: Wrench,
     title: 'Quick Team Check',
-    desc: 'Our Surat team checks charger compatibility, voltage behavior, and warranty eligibility.',
+    desc: `Our ${COMPANY_INFO.city} team checks charger compatibility, voltage behavior, and warranty eligibility.`,
   },
   {
     num: '03',
@@ -81,26 +94,26 @@ const SUPPORT_TOPICS = [
   {
     icon: Zap,
     title: 'Charger Compatibility',
-    desc: 'Confirm the exact charger voltage and amp rating before plugging in your LiFePO₄ pack.',
-    waMessage: 'Hello DEV Lithium Battery, please help me confirm the right charger for my battery.',
+    desc: `Confirm the exact charger voltage and amp rating before plugging in your ${BATTERY_STANDARDS.chemistry} pack.`,
+    waMessage: `Hello ${COMPANY_INFO.name}, please help me confirm the right charger for my battery.`,
   },
   {
     icon: BatteryCharging,
     title: 'Daily Usage & Care',
-    desc: 'Get clear tips on safe charging, proper storage, and getting 2,000+ cycles from your pack.',
-    waMessage: 'Hello DEV Lithium Battery, I need guidance on proper battery usage and charging.',
+    desc: `Get clear tips on safe charging, storage, and achieving ${BATTERY_STANDARDS.deepCycleRange} deep cycles.`,
+    waMessage: `Hello ${COMPANY_INFO.name}, I need guidance on proper battery usage and charging.`,
   },
   {
     icon: ShieldCheck,
     title: 'Warranty Claim Help',
     desc: 'Check warranty coverage from your purchase details and get step-by-step claim assistance.',
-    waMessage: 'Hello DEV Lithium Battery, I want to check or claim warranty for my battery.',
+    waMessage: `Hello ${COMPANY_INFO.name}, I want to check or claim warranty for my battery.`,
   },
   {
     icon: HelpCircle,
     title: 'BMS & Fitment Help',
     desc: 'Facing BMS auto-cutoff or wiring questions on your bike, sprayer, or inverter? Ask us directly.',
-    waMessage: 'Hello DEV Lithium Battery, I have a technical question about BMS cutoff or fitment.',
+    waMessage: `Hello ${COMPANY_INFO.name}, I have a technical question about BMS cutoff or fitment.`,
   },
 ];
 
@@ -110,8 +123,8 @@ const FULL_POLICY_POINTS = [
   'Warranty does not cover physical damage, water damage, misuse, incorrect charging, or customer modifications.',
   'Using an incorrect charger or wrong charging voltage voids the warranty.',
   'Warranty is valid only for the original purchaser and is non-transferable.',
-  'To claim warranty, contact DEV Lithium Battery via WhatsApp or phone with a clear description of the issue.',
-  'DEV Lithium Battery will inspect and assess whether the issue qualifies under warranty.',
+  `To claim warranty, contact ${COMPANY_INFO.name} via WhatsApp or phone with a clear description of the issue.`,
+  `${COMPANY_INFO.name} will inspect and assess whether the issue qualifies under warranty.`,
   'Warranty periods vary by product and are specified at the time of purchase.',
 ];
 
@@ -120,10 +133,13 @@ export default function WarrantyPage() {
   const [selectedIssue, setSelectedIssue] = useState<string>(ISSUE_OPTIONS[0]);
   const [orderNote, setOrderNote] = useState<string>('');
   const [coverageTab, setCoverageTab] = useState<CoverageTab>('all');
+  const [showAllSafety, setShowAllSafety] = useState<boolean>(false);
   const [showFullTerms, setShowFullTerms] = useState<boolean>(false);
 
+  const visibleSafetyTips = showAllSafety ? SAFETY_TIPS : SAFETY_TIPS.slice(0, 4);
+
   const builtWhatsAppMessage = [
-    'Hello DEV Lithium Battery, I need warranty / technical support.',
+    `Hello ${COMPANY_INFO.name}, I need warranty / technical support.`,
     `• Battery Type: ${selectedBattery}`,
     `• Issue: ${selectedIssue}`,
     orderNote.trim() ? `• Details / Purchase Info: ${orderNote.trim()}` : null,
@@ -140,11 +156,10 @@ export default function WarrantyPage() {
       <section className="bg-white py-8 sm:py-14 lg:py-20 border-b border-[#dce5d9]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
-            {/* Left: Clear Overview & Highlights */}
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e7f1e4] border border-[#bbcbba] text-[#006d34] text-[11px] font-mono font-semibold uppercase tracking-wider mb-3.5">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Warranty &amp; Support • Updated {APP_YEAR}
+                Warranty, Care &amp; Support • Updated {APP_YEAR}
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-bold text-[#151e16] leading-[1.15] tracking-tight mb-4">
@@ -153,42 +168,40 @@ export default function WarrantyPage() {
               </h1>
 
               <p className="text-sm sm:text-base text-[#3c4a3d] leading-relaxed mb-3 max-w-xl">
-                Every <strong>{APP_NAME}</strong> pack is tested before dispatch. If you ever run
-                into a charging issue, BMS cutoff, or suspected defect, our Surat team helps you
-                directly without confusing paperwork.
+                Every <strong>{COMPANY_INFO.name}</strong> pack is tested before dispatch. If you
+                ever face a charging issue, BMS cutoff, or suspected defect, our {COMPANY_INFO.city}{' '}
+                team helps you directly without confusing paperwork.
               </p>
               <p className="text-xs sm:text-sm text-[#6c7b6c] leading-relaxed mb-6 max-w-xl">
                 Warranty period depends on your specific battery model (shared at purchase) and
                 covers original buyers for manufacturing and BMS defects.
               </p>
 
-              {/* 3 Quick Highlight Chips */}
               <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6 max-w-lg">
                 <div className="rounded-xl bg-[#f3fcef] border border-[#dce5d9] px-3 py-2.5">
-                  <p className="text-sm sm:text-base font-bold text-[#006d34]">Cells + BMS</p>
+                  <p className="text-xs sm:text-base font-bold text-[#006d34]">Cells + BMS</p>
                   <p className="text-[11px] font-mono text-[#3c4a3d]">Defect Cover</p>
                 </div>
                 <div className="rounded-xl bg-[#f3fcef] border border-[#dce5d9] px-3 py-2.5">
-                  <p className="text-sm sm:text-base font-bold text-[#006d34]">Direct Help</p>
+                  <p className="text-xs sm:text-base font-bold text-[#006d34]">Direct Help</p>
                   <p className="text-[11px] font-mono text-[#3c4a3d]">WhatsApp / Call</p>
                 </div>
                 <div className="rounded-xl bg-[#f3fcef] border border-[#dce5d9] px-3 py-2.5">
-                  <p className="text-sm sm:text-base font-bold text-[#006d34]">As Per Bill</p>
+                  <p className="text-xs sm:text-base font-bold text-[#006d34]">As Per Bill</p>
                   <p className="text-[11px] font-mono text-[#3c4a3d]">Original Buyer</p>
                 </div>
               </div>
 
-              {/* Direct Call Fallback */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <a
-                  href={`tel:${WHATSAPP_CONFIG.number.replace(/\s+/g, '')}`}
+                  href={COMPANY_INFO.phoneHref}
                   className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#bbcbba] bg-white text-sm font-semibold text-[#151e16] hover:bg-[#f3fcef] active:scale-[0.98] transition-all"
                 >
                   <Phone className="w-4 h-4 text-[#006d34]" />
-                  Call {WHATSAPP_CONFIG.number}
+                  Call {COMPANY_INFO.phoneDisplay}
                 </a>
                 <span className="text-xs font-mono text-[#6c7b6c] text-center sm:text-left">
-                  Mon–Sat • 9:00 AM – 6:00 PM IST
+                  {COMPANY_INFO.supportHours}
                 </span>
               </div>
             </div>
@@ -211,7 +224,6 @@ export default function WarrantyPage() {
                   </span>
                 </div>
 
-                {/* Step 1: Select Battery Type */}
                 <div className="mb-4">
                   <p className="text-xs font-medium text-[#eaf3e7] mb-2">
                     1. Which battery do you have?
@@ -237,7 +249,6 @@ export default function WarrantyPage() {
                   </div>
                 </div>
 
-                {/* Step 2: Select Issue */}
                 <div className="mb-4">
                   <p className="text-xs font-medium text-[#eaf3e7] mb-2">
                     2. What help do you need?
@@ -263,7 +274,6 @@ export default function WarrantyPage() {
                   </div>
                 </div>
 
-                {/* Step 3: Optional Details */}
                 <div className="mb-4">
                   <label
                     htmlFor="warranty-order-note"
@@ -281,7 +291,6 @@ export default function WarrantyPage() {
                   />
                 </div>
 
-                {/* Live Summary Box + WhatsApp Action */}
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3 mb-4">
                   <p className="text-[10px] font-mono uppercase tracking-wider text-[#00d26a] mb-1">
                     Ready Message Preview
@@ -322,7 +331,6 @@ export default function WarrantyPage() {
               </h2>
             </div>
 
-            {/* Filter Switcher Pills */}
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
               {[
                 { id: 'all' as CoverageTab, label: 'Compare Both' },
@@ -353,7 +361,6 @@ export default function WarrantyPage() {
               coverageTab === 'all' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 max-w-2xl'
             }`}
           >
-            {/* Covered Card */}
             {showCovered && (
               <div
                 key="covered"
@@ -379,7 +386,6 @@ export default function WarrantyPage() {
               </div>
             )}
 
-            {/* Not Covered Card */}
             {showNotCovered && (
               <div
                 key="not-covered"
@@ -406,23 +412,75 @@ export default function WarrantyPage() {
             )}
           </div>
 
-          {/* Charger Safety Warning Banner */}
+          {/* Single Official Charger Rule Banner */}
           <div className="mt-5 flex items-start gap-3 p-4 rounded-2xl bg-[#fef3c7] border border-[#f59e0b]/40 shadow-sm">
             <AlertTriangle className="w-5 h-5 text-[#d97706] mt-0.5 shrink-0" />
             <p className="text-xs sm:text-sm text-[#92400e] leading-relaxed">
-              <strong>Important Charger Rule:</strong> Always use a LiFePO₄ charger matched to your
-              battery voltage (for example, <strong>14.4V–14.6V max</strong> for a 12.8V battery).
-              Using a wrong charger can damage cells or void warranty.
+              <strong>Important Charger Rule:</strong> Always use a {BATTERY_STANDARDS.chemistry}{' '}
+              charger matched to your battery voltage (for example,{' '}
+              <strong>{BATTERY_STANDARDS.charger12vMax} max</strong> for a 12.8V battery). Using a
+              wrong charger can damage cells or void warranty.
             </p>
           </div>
         </div>
       </section>
 
-      {/* ── 3. How to Claim Warranty (3 Steps) ────────────────────────────────── */}
+      {/* ── 3. Official Battery Safety & Care Guide (Moved from Home) ─────────── */}
       <section className="bg-white py-10 sm:py-14 border-y border-[#dce5d9]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full bg-[#e6f7ec] text-[#006d34] text-[11px] font-mono font-bold tracking-wider uppercase mb-2">
+                Safety &amp; Care Guide
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#151e16]">
+                8 Simple Rules for Longer Battery Life
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#6c7b6c] max-w-md">
+              Follow these daily care habits to protect your warranty and get smooth charging.
+            </p>
+          </div>
+
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {visibleSafetyTips.map((tip, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-3 p-3.5 bg-[#f9fdf7] rounded-xl border border-[#dce5d9]"
+              >
+                <div className="flex items-center justify-center p-1.5 rounded-lg bg-[#fef3c7] text-[#d97706] shrink-0">
+                  <AlertTriangle className="w-4 h-4" />
+                </div>
+                <p className="text-xs sm:text-sm text-[#3c4a3d] leading-relaxed">{tip}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => setShowAllSafety(!showAllSafety)}
+              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[#dce5d9] text-xs sm:text-sm font-semibold text-[#006d34] hover:border-[#006d34] active:scale-[0.98] transition-all shadow-sm"
+            >
+              {showAllSafety ? (
+                <>
+                  Show Less <ChevronUp className="w-4 h-4" />
+                </>
+              ) : (
+                <>
+                  View All 8 Safety Rules <ChevronDown className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4. How to Claim Warranty (3 Steps) ────────────────────────────────── */}
+      <section className="bg-[#f3fcef] py-10 sm:py-14">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="mb-6 sm:mb-8">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#e6f7ec] text-[#006d34] text-[11px] font-mono font-bold tracking-wider uppercase mb-2">
+            <span className="inline-block px-3 py-1 rounded-full bg-white text-[#006d34] text-[11px] font-mono font-bold tracking-wider uppercase mb-2 border border-[#dce5d9]">
               Fast Claim Process
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#151e16]">
@@ -430,42 +488,27 @@ export default function WarrantyPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5 mb-9">
             {CLAIM_STEPS.map(({ num, icon: Icon, title, desc }) => (
               <div
                 key={num}
-                className="rounded-2xl bg-[#f9fdf7] border border-[#dce5d9] p-4 sm:p-5 flex flex-col justify-between"
+                className="rounded-2xl bg-white border border-[#dce5d9] p-4 sm:p-5 shadow-sm"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3.5">
-                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#006d34] text-white text-xs font-mono font-bold">
-                      {num}
-                    </span>
-                    <div className="w-8 h-8 rounded-lg bg-[#e7f1e4] flex items-center justify-center text-[#006d34]">
-                      <Icon className="w-4 h-4" />
-                    </div>
+                <div className="flex items-center justify-between gap-2 mb-3.5">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#006d34] text-white text-xs font-mono font-bold">
+                    {num}
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-[#e7f1e4] flex items-center justify-center text-[#006d34]">
+                    <Icon className="w-4 h-4" />
                   </div>
-                  <h3 className="font-bold text-[#151e16] text-base mb-1.5">{title}</h3>
-                  <p className="text-xs sm:text-sm text-[#6c7b6c] leading-relaxed">{desc}</p>
                 </div>
+                <h3 className="font-bold text-[#151e16] text-base mb-1.5">{title}</h3>
+                <p className="text-xs sm:text-sm text-[#6c7b6c] leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* ── 4. Actionable Support Topics + Expandable Policy Terms ────────────── */}
-      <section className="bg-[#f3fcef] py-10 sm:py-14">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="mb-6 sm:mb-8">
-            <p className="text-xs font-mono font-semibold tracking-widest text-[#006d34] uppercase mb-2">
-              Need Help With Something Specific?
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#151e16]">
-              Tap Any Support Topic
-            </h2>
-          </div>
-
+          {/* Support Topics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-8">
             {SUPPORT_TOPICS.map(({ icon: Icon, title, desc, waMessage }) => (
               <a
@@ -526,7 +569,7 @@ export default function WarrantyPage() {
                   </p>
                 ))}
                 <p className="pt-3 text-xs text-[#6c7b6c] border-t border-[#eef5ec]">
-                  {APP_NAME} may update this warranty policy when needed. Browse{' '}
+                  {COMPANY_INFO.name} may update this warranty policy when needed. Browse{' '}
                   <Link to={ROUTES.PRODUCTS} className="text-[#006d34] font-semibold hover:underline">
                     Our Batteries
                   </Link>{' '}

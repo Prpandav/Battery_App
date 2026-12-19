@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { NAV_LINKS, APP_NAME } from '../../constants';
+import { NAV_LINKS, APP_NAME, ROUTES } from '../../constants';
 import { cn } from '../../utils';
 
 export function Navbar() {
@@ -31,7 +31,7 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link
-            to="/"
+            to={ROUTES.HOME}
             className="flex items-center gap-2 font-bold text-[#151e16] hover:text-[#006d34] transition-colors shrink-0"
           >
             <img src="/logo.png" alt="Logo" className="w-8 h-8 rounded-lg object-contain" />
@@ -46,7 +46,7 @@ export function Navbar() {
               <NavLink
                 key={link.href}
                 to={link.href}
-                end={link.href === '/'}
+                end={link.href === ROUTES.HOME}
                 className={({ isActive }) =>
                   cn(
                     'px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150',
@@ -64,13 +64,13 @@ export function Navbar() {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
             <Link
-              to="/contact"
+              to={ROUTES.CONTACT}
               className="px-4 py-2 rounded-lg border border-[#bbcbba] text-sm font-medium text-[#151e16] hover:bg-[#f3fcef] transition-colors"
             >
               Contact
             </Link>
             <Link
-              to="/products"
+              to={ROUTES.PRODUCTS}
               className="px-4 py-2 rounded-lg bg-[#006d34] text-white text-sm font-medium hover:bg-[#005a2b] transition-colors"
             >
               View Products
@@ -98,7 +98,7 @@ export function Navbar() {
               <NavLink
                 key={link.href}
                 to={link.href}
-                end={link.href === '/'}
+                end={link.href === ROUTES.HOME}
                 className={({ isActive }) =>
                   cn(
                     'px-4 py-3 rounded-lg text-sm font-medium transition-colors',
@@ -113,13 +113,13 @@ export function Navbar() {
             ))}
             <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-[#dce5d9]">
               <Link
-                to="/contact"
+                to={ROUTES.CONTACT}
                 className="px-4 py-3 rounded-lg border border-[#bbcbba] text-sm font-medium text-center text-[#151e16] hover:bg-[#f3fcef] transition-colors"
               >
                 Contact
               </Link>
               <Link
-                to="/products"
+                to={ROUTES.PRODUCTS}
                 className="px-4 py-3 rounded-lg bg-[#006d34] text-white text-sm font-medium text-center hover:bg-[#005a2b] transition-colors"
               >
                 View Products

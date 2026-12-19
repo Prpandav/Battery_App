@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { getWhatsAppLink } from '../../utils';
+import { COMPANY_INFO } from '../../constants';
 import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 
 export function WhatsAppBubble() {
@@ -51,7 +52,7 @@ export function WhatsAppBubble() {
           </button>
 
           <div className="pr-4">
-            <p className="font-semibold text-sm text-[#006d34]">Chat with DEV Lithium Battery</p>
+            <p className="font-semibold text-sm text-[#006d34]">Chat with {COMPANY_INFO.name}</p>
             <p className="text-xs text-[#3c4a3d] mt-1 leading-relaxed">
               Questions about our batteries or need a custom pack? Chat with us directly on WhatsApp.
             </p>

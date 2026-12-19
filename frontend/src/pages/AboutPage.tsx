@@ -4,17 +4,14 @@ import {
   Activity,
   ArrowRight,
   Battery,
-  BatteryCharging,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Cpu,
   Layers,
-  Leaf,
   MapPin,
   PackageCheck,
   ShieldCheck,
-  Sun,
   Users,
   Wrench,
   X,
@@ -22,7 +19,11 @@ import {
 } from 'lucide-react';
 import { Card, CardBody } from '../components/ui/Card';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
-import { ROUTES } from '../constants';
+import {
+  BATTERY_STANDARDS,
+  COMPANY_INFO,
+  ROUTES,
+} from '../constants';
 import { getWhatsAppLink } from '../utils';
 
 // ─── Interactive Pack Anatomy Layers (Hero Card) ──────────────────────────────
@@ -33,9 +34,8 @@ const PACK_LAYERS = [
     tab: 'Cells',
     badge: 'CORE POWER',
     icon: Battery,
-    title: 'Grade-A LiFePO₄ Cells',
-    summary:
-      'Every pack starts with matched Lithium Iron Phosphate cells chosen for steady power, lower heat, and 2,000+ charge cycles.',
+    title: `Grade-A ${BATTERY_STANDARDS.chemistry} Cells`,
+    summary: `Every pack starts with matched Lithium Iron Phosphate cells chosen for steady power, lower heat, and ${BATTERY_STANDARDS.deepCycleRange} deep cycles.`,
     checks: ['Matched cell voltage', 'Safe thermal chemistry', 'Zero acid or fumes'],
   },
   {
@@ -64,36 +64,30 @@ const PACK_LAYERS = [
     id: 'qc',
     num: '04',
     tab: 'Testing',
-    badge: 'SURAT QC',
+    badge: `${COMPANY_INFO.city.toUpperCase()} QC`,
     icon: Activity,
     title: 'Checked Under Real Load',
-    summary:
-      'Before sealing and dispatch from Surat, we check voltage output, charging cut-off, and real load stability on every battery pack.',
+    summary: `Before sealing and dispatch from ${COMPANY_INFO.city}, we check voltage output, charging cut-off, and real load stability on every battery pack.`,
     checks: ['Full charge verify', 'Discharge load check', 'Connector inspection'],
   },
 ];
 
-// ─── What We Do Pillars ───────────────────────────────────────────────────────
-const WHAT_WE_DO = [
+// ─── Surat Quality Focus (Distinct from Home feature grid) ────────────────────
+const QUALITY_FOCUS = [
   {
     icon: Battery,
-    title: 'Only LiFePO₄ Chemistry',
-    desc: 'We specialize in safe LiFePO₄ batteries that last years longer and handle daily heat better than old lead-acid batteries.',
+    title: `100% ${BATTERY_STANDARDS.chemistry} Specialization`,
+    desc: `We focus exclusively on ${BATTERY_STANDARDS.chemistryFull} packs rather than mixing risky chemistries.`,
   },
   {
     icon: Wrench,
-    title: 'Custom Sizes & Voltage',
-    desc: 'Need a specific battery box size, Ah rating, or connector? We build custom packs made around your exact setup.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'BMS Safety Standard',
-    desc: 'Every pack includes a matched BMS circuit for protection against overcharging, deep discharge, and short circuits.',
+    title: 'Built Around Real Fitment',
+    desc: 'Packs are assembled around your box size, connector plug, and real working current draw.',
   },
   {
     icon: Users,
-    title: 'Direct Surat Support',
-    desc: 'Talk straight to our technical team on WhatsApp or phone for sizing help, charger guidance, and dealer orders.',
+    title: 'Direct Factory Accountability',
+    desc: `When you buy from us, you speak directly with the ${COMPANY_INFO.city} team that built and tested your pack.`,
   },
 ];
 
@@ -114,9 +108,8 @@ const WORKSHOP_STAGES = [
     tag: 'Cell Prep',
     icon: Battery,
     title: 'Cell Selection & Matching',
-    shortDesc: 'Checking individual LiFePO₄ cells so every cell in a pack works evenly together.',
-    detailDesc:
-      'Strong battery life starts before assembly. We check individual Grade-A LiFePO₄ cells so each pack uses well-matched cells without weak links.',
+    shortDesc: `Checking individual ${BATTERY_STANDARDS.chemistry} cells so every cell works evenly together.`,
+    detailDesc: `Strong battery life starts before assembly. We check individual Grade-A ${BATTERY_STANDARDS.chemistry} cells so each pack uses well-matched cells without weak links.`,
     checkpoints: ['Check resting voltage of cells', 'Group matched cells together', 'Visual body inspection'],
   },
   {
@@ -169,38 +162,9 @@ const WORKSHOP_STAGES = [
     tag: 'Testing & Packing',
     icon: PackageCheck,
     title: 'Protective Dispatch & Help',
-    shortDesc: 'Safe foam packaging from Surat with direct WhatsApp support after delivery.',
-    detailDesc:
-      'Orders leave our Surat workshop packed securely for single retail buyers or bulk dealer shipments, backed by our direct support line for charger and fitment help.',
+    shortDesc: `Safe foam packaging from ${COMPANY_INFO.city} with direct WhatsApp support after delivery.`,
+    detailDesc: `Orders leave our ${COMPANY_INFO.city} workshop packed securely for single buyers or bulk dealer shipments, backed by our direct helpline for charger and fitment help.`,
     checkpoints: ['Cushioned transit packaging', 'Single & dealer dispatch ready', 'Direct WhatsApp care helpline'],
-  },
-];
-
-// ─── Where Our Batteries Work ─────────────────────────────────────────────────
-const APPLICATION_LINKS = [
-  {
-    icon: Zap,
-    title: 'Self-Start Bike Batteries',
-    subtitle: 'Lightweight 12.8V LiFePO₄ starting power',
-    to: `${ROUTES.PRODUCTS}?category=ebike`,
-  },
-  {
-    icon: Leaf,
-    title: 'Agricultural Sprayers',
-    subtitle: 'All-day pump power with far less back weight',
-    to: `${ROUTES.PRODUCTS}?category=sprayer`,
-  },
-  {
-    icon: Sun,
-    title: 'Solar Energy Storage',
-    subtitle: 'Fast solar charging & 2,000+ cycle durability',
-    to: `${ROUTES.PRODUCTS}?category=solar`,
-  },
-  {
-    icon: BatteryCharging,
-    title: 'Home UPS & Inverter',
-    subtitle: 'Clean indoor backup without fumes or acid fills',
-    to: `${ROUTES.PRODUCTS}?category=inverter`,
   },
 ];
 
@@ -249,45 +213,46 @@ export default function AboutPage() {
       <section className="bg-white py-8 sm:py-14 lg:py-20 border-b border-[#dce5d9]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
-            {/* Left: Clear Brand Story & Trust Chips */}
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e7f1e4] border border-[#bbcbba] text-[#006d34] text-[11px] font-mono font-semibold uppercase tracking-wider mb-3.5">
                 <MapPin className="w-3.5 h-3.5" />
-                Surat, Gujarat • India
+                {COMPANY_INFO.location}
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-bold text-[#151e16] leading-[1.15] tracking-tight mb-4">
                 Built for Longer Life.{' '}
-                <span className="text-[#006d34]">Safe LiFePO₄ Power.</span>
+                <span className="text-[#006d34]">Safe {BATTERY_STANDARDS.chemistry} Power.</span>
               </h1>
 
               <p className="text-sm sm:text-base text-[#3c4a3d] leading-relaxed mb-3 max-w-xl">
-                <strong>DEV Lithium Battery</strong> builds and tests dependable LiFePO₄ battery
-                packs in Surat for self-start bikes, farm sprayer pumps, solar setups, home backup,
-                and custom power needs.
+                <strong>{COMPANY_INFO.name}</strong> engineers, assembles, and tests dependable{' '}
+                {BATTERY_STANDARDS.chemistry} battery packs in {COMPANY_INFO.city} for practical
+                everyday Indian use.
               </p>
               <p className="text-xs sm:text-sm text-[#6c7b6c] leading-relaxed mb-6 max-w-xl">
-                We focus on practical engineering — clean cell matching, matched BMS protection, and
-                real load testing before dispatch — backed by honest WhatsApp support.
+                No shortcuts inside the box — every unit goes through cell matching, clean spot
+                welding, matched BMS protection, and real load testing before dispatch.
               </p>
 
-              {/* 3 Quick Highlight Chips */}
               <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6 max-w-lg">
                 <div className="rounded-xl bg-[#f3fcef] border border-[#dce5d9] px-3 py-2.5">
-                  <p className="text-sm sm:text-base font-bold text-[#006d34]">LiFePO₄</p>
-                  <p className="text-[11px] font-mono text-[#3c4a3d]">100% Safe Type</p>
+                  <p className="text-xs sm:text-base font-bold text-[#006d34]">
+                    {BATTERY_STANDARDS.chemistry}
+                  </p>
+                  <p className="text-[11px] font-mono text-[#3c4a3d]">Only Chemistry</p>
                 </div>
                 <div className="rounded-xl bg-[#f3fcef] border border-[#dce5d9] px-3 py-2.5">
-                  <p className="text-sm sm:text-base font-bold text-[#006d34]">2,000+</p>
-                  <p className="text-[11px] font-mono text-[#3c4a3d]">Charge Cycles</p>
+                  <p className="text-xs sm:text-base font-bold text-[#006d34]">
+                    {BATTERY_STANDARDS.deepCycleRange}
+                  </p>
+                  <p className="text-[11px] font-mono text-[#3c4a3d]">Deep Cycles</p>
                 </div>
                 <div className="rounded-xl bg-[#f3fcef] border border-[#dce5d9] px-3 py-2.5">
-                  <p className="text-sm sm:text-base font-bold text-[#006d34]">Direct</p>
-                  <p className="text-[11px] font-mono text-[#3c4a3d]">Surat Team</p>
+                  <p className="text-xs sm:text-base font-bold text-[#006d34]">Direct</p>
+                  <p className="text-[11px] font-mono text-[#3c4a3d]">{COMPANY_INFO.city} Team</p>
                 </div>
               </div>
 
-              {/* Action Buttons (Mobile Stacked Full-Width) */}
               <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-3">
                 <Link
                   to={ROUTES.PRODUCTS}
@@ -297,18 +262,18 @@ export default function AboutPage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
-                  href={getWhatsAppLink('Hello DEV Lithium Battery, I want to learn more about your company and batteries.')}
+                  href={getWhatsAppLink(`Hello ${COMPANY_INFO.name}, I want to learn more about your company and batteries.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#25D366] bg-white text-sm font-semibold text-[#006d34] hover:bg-[#f3fcef] active:scale-[0.98] transition-all"
                 >
                   <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                  WhatsApp Surat Team
+                  WhatsApp {COMPANY_INFO.city} Team
                 </a>
               </div>
             </div>
 
-            {/* Right: Interactive Dark Anatomy Card ("What Goes Inside Every Pack") */}
+            {/* Right: Interactive Dark Anatomy Card */}
             <div className="lg:col-span-6">
               <div className="rounded-2xl bg-[#151e16] text-white p-4 sm:p-6 border border-[#2a382c] shadow-lg relative overflow-hidden">
                 <div
@@ -316,12 +281,11 @@ export default function AboutPage() {
                   className="pointer-events-none absolute -top-20 -right-20 w-52 h-52 rounded-full bg-[#00d26a]/15 blur-2xl"
                 />
 
-                {/* Top Identity Row */}
                 <div className="relative flex items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <img
                       src="/logo.png"
-                      alt="DEV Lithium Battery Logo"
+                      alt={`${COMPANY_INFO.name} Logo`}
                       className="w-9 h-9 rounded-full bg-white p-0.5 object-contain shrink-0"
                     />
                     <div className="min-w-0">
@@ -336,7 +300,6 @@ export default function AboutPage() {
                   </span>
                 </div>
 
-                {/* Clickable 4-Layer Tabs */}
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-2.5 mb-4 border-b border-white/10">
                   {PACK_LAYERS.map((layer) => {
                     const active = layer.id === activeLayer.id;
@@ -357,7 +320,6 @@ export default function AboutPage() {
                   })}
                 </div>
 
-                {/* Active Layer Detail */}
                 <div key={activeLayer.id} className="animate-fade-slide-up space-y-4">
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[#00d26a]/15 border border-[#00d26a]/30 flex items-center justify-center shrink-0">
@@ -391,20 +353,20 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── 2. What Makes DEV Different (4 Pillars) ───────────────────────────── */}
+      {/* ── 2. Engineering Focus (3 Concise Principles) ───────────────────────── */}
       <section className="bg-[#f3fcef] py-10 sm:py-14 lg:py-20">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="mb-7 sm:mb-10 max-w-xl">
             <p className="text-xs font-mono font-semibold tracking-widest text-[#006d34] uppercase mb-2">
-              What We Stand For
+              How We Work
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#151e16]">
               Honest Engineering, Built for Real Work
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-            {WHAT_WE_DO.map(({ icon: Icon, title, desc }) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5">
+            {QUALITY_FOCUS.map(({ icon: Icon, title, desc }) => (
               <Card key={title} className="hover:-translate-y-0.5 transition-all duration-200">
                 <CardBody className="p-4 sm:p-5">
                   <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#e7f1e4] mb-3.5">
@@ -419,23 +381,22 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── 3. Interactive Workshop & Quality Process (Filter + Tap-to-Inspect) ─ */}
+      {/* ── 3. Interactive Workshop & Quality Process (Single Source Owner) ───── */}
       <section className="bg-white py-10 sm:py-14 lg:py-20 border-y border-[#dce5d9]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
             <div>
               <span className="inline-block px-3 py-1 rounded-full bg-[#e6f7ec] text-[#006d34] text-[11px] font-mono font-bold tracking-wider uppercase mb-2">
-                Workshop Process
+                6-Stage Workshop Process
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#151e16]">
-                How Your Battery Is Built in Surat
+                How Your Battery Is Built in {COMPANY_INFO.city}
               </h2>
               <p className="mt-1.5 text-xs sm:text-sm text-[#6c7b6c]">
                 Filter by stage below, or tap any card to see what we check.
               </p>
             </div>
 
-            {/* Interactive Filter Pills */}
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
               {STAGE_FILTERS.map((filter) => {
                 const active = activeFilter === filter.id;
@@ -501,66 +462,19 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── 4. Applications Directory + Custom Build Shortcut ─────────────────── */}
-      <section className="bg-[#f3fcef] py-10 sm:py-14 lg:py-20">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-mono font-semibold tracking-widest text-[#006d34] uppercase mb-2">
-                Applications
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#151e16] mb-3">
-                Where DEV Batteries Run Everyday
-              </h2>
-              <p className="text-sm sm:text-base text-[#6c7b6c] leading-relaxed mb-5">
-                From daily motorcycle starts and long agricultural spraying shifts to clean solar
-                storage, pick an application to explore ready battery options.
-              </p>
-              <Link
-                to={ROUTES.CUSTOM_BUILD}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#006d34] hover:underline"
-              >
-                Need a custom pack instead? Open Custom Builder
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {APPLICATION_LINKS.map(({ icon: Icon, title, subtitle, to }) => (
-                <Link
-                  key={title}
-                  to={to}
-                  className="group flex items-start gap-3.5 p-4 rounded-2xl bg-white border border-[#dce5d9] hover:border-[#006d34] hover:shadow-sm transition-all active:scale-[0.99]"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-[#e7f1e4] flex items-center justify-center text-[#006d34] group-hover:bg-[#006d34] group-hover:text-white transition-colors shrink-0">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-bold text-[#151e16] text-sm group-hover:text-[#006d34] transition-colors">
-                      {title}
-                    </h3>
-                    <p className="text-xs text-[#6c7b6c] mt-0.5 leading-relaxed">{subtitle}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 5. Bottom CTA Band ────────────────────────────────────────────────── */}
+      {/* ── 4. Bottom CTA Band ────────────────────────────────────────────────── */}
       <section className="bg-[#006d34] py-10 sm:py-14">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 text-center">
           <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">
             Have a Battery Requirement or Dealer Query?
           </h2>
           <p className="text-[#d1fae5] mb-6 max-w-lg mx-auto text-xs sm:text-sm leading-relaxed">
-            Share your voltage, Ah capacity, or box size with our Surat team for fast pricing and
-            fitment advice.
+            Share your voltage, Ah capacity, or box size with our {COMPANY_INFO.city} team for fast
+            pricing and fitment advice.
           </p>
           <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-3 justify-center max-w-md sm:max-w-none mx-auto">
             <a
-              href={getWhatsAppLink('Hello DEV Lithium Battery, I have a battery requirement.')}
+              href={getWhatsAppLink(`Hello ${COMPANY_INFO.name}, I have a battery requirement.`)}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#00d26a] text-[#151e16] font-bold text-sm hover:bg-[#2fe378] active:scale-[0.98] transition-all shadow-sm"
@@ -584,7 +498,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── Interactive Stage Inspection Modal (Accessible + Mobile-Friendly) ──── */}
+      {/* ── Interactive Stage Inspection Modal ────────────────────────────────── */}
       {selectedStage && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
@@ -597,7 +511,6 @@ export default function AboutPage() {
             className="w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-2xl bg-white border border-[#dce5d9] shadow-2xl p-5 sm:p-6 animate-fade-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Top Row */}
             <div className="flex items-start justify-between gap-3 mb-4">
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#006d34] text-white text-xs font-mono font-bold">
@@ -626,7 +539,6 @@ export default function AboutPage() {
               {selectedStage.detailDesc}
             </p>
 
-            {/* Key Checkpoints */}
             <div className="rounded-xl bg-[#f3fcef] border border-[#dce5d9] p-4 mb-5">
               <p className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#006d34] mb-2.5">
                 Quality Checkpoints
@@ -641,7 +553,6 @@ export default function AboutPage() {
               </ul>
             </div>
 
-            {/* Modal Footer: Prev / Next Stage Navigation */}
             <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#eef5ec]">
               <button
                 type="button"

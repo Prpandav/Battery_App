@@ -8,19 +8,24 @@ import {
   Wrench,
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
-import { ROUTES } from '../constants';
+import {
+  BATTERY_STANDARDS,
+  CANONICAL_CATEGORIES,
+  COMPANY_INFO,
+  ROUTES,
+} from '../constants';
 import { getWhatsAppLink } from '../utils';
 
 const QUICK_LINKS = [
   {
     icon: BatteryCharging,
     title: 'Browse Batteries',
-    desc: 'View LiFePO₄ packs for bikes, sprayers, solar, and inverters.',
+    desc: `View ${BATTERY_STANDARDS.chemistry} packs across our live catalog.`,
     to: ROUTES.PRODUCTS,
   },
   {
     icon: Wrench,
-    title: 'Custom Battery Pack',
+    title: CANONICAL_CATEGORIES[4].label,
     desc: 'Tell us your voltage, Ah capacity, and box size.',
     to: ROUTES.CUSTOM_BUILD,
   },
@@ -113,7 +118,7 @@ export default function NotFoundPage() {
             ))}
 
             <a
-              href={getWhatsAppLink('Hello DEV Lithium Battery, I need help finding a battery on your site.')}
+              href={getWhatsAppLink(`Hello ${COMPANY_INFO.name}, I need help finding a battery on your site.`)}
               target="_blank"
               rel="noopener noreferrer"
               className="group rounded-2xl bg-[#151e16] border border-[#2a382c] hover:border-[#00d26a] p-4 transition-all active:scale-[0.99] flex flex-col justify-between text-white"
@@ -124,7 +129,7 @@ export default function NotFoundPage() {
                 </div>
                 <h2 className="text-sm font-bold text-white mb-1">WhatsApp Help</h2>
                 <p className="text-xs text-[#bbcbba] leading-relaxed">
-                  Chat directly with our Surat team if you need guidance.
+                  Chat directly with our {COMPANY_INFO.city} team if you need guidance.
                 </p>
               </div>
               <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#00d26a]">

@@ -1,6 +1,14 @@
 import { Link } from 'react-router-dom';
 import { Phone, MapPin } from 'lucide-react';
-import { APP_NAME, APP_TAGLINE, APP_YEAR, FOOTER_LINKS, ROUTES } from '../../constants';
+import {
+  APP_NAME,
+  APP_TAGLINE,
+  APP_YEAR,
+  COMPANY_INFO,
+  FOOTER_LINKS,
+  ROUTES,
+} from '../../constants';
+import { getWhatsAppLink } from '../../utils';
 import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 
 export function Footer() {
@@ -11,7 +19,7 @@ export function Footer() {
 
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
-            <Link to="/" className="flex items-center gap-2 font-bold text-white mb-3">
+            <Link to={ROUTES.HOME} className="flex items-center gap-2 font-bold text-white mb-3">
               <img src="/logo.png" alt="Logo" className="w-8 h-8 rounded-lg  text-white" />
               <span className="text-base">{APP_NAME}</span>
             </Link>
@@ -64,14 +72,14 @@ export function Footer() {
             <ul className="space-y-3">
               <li className="flex items-start gap-2 text-sm text-[#bbcbba]">
                 <Phone className="w-4 h-4 mt-0.5 text-[#2fe378] shrink-0" />
-                <a href="tel:+917229059071" className="hover:text-white transition-colors">
-                  +91 7229059071
+                <a href={COMPANY_INFO.phoneHref} className="hover:text-white transition-colors">
+                  {COMPANY_INFO.phoneDisplay}
                 </a>
               </li>
               <li className="flex items-start gap-2 text-sm text-[#bbcbba]">
                 <WhatsAppIcon className="w-4 h-4 mt-0.5 text-[#2fe378]" />
                 <a
-                  href="https://wa.me/917229059071?text=Hello%20DEV%20Lithium%20Battery%2C%20I%20have%20an%20enquiry."
+                  href={getWhatsAppLink(`Hello ${COMPANY_INFO.name}, I have an enquiry.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
@@ -81,7 +89,7 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-2 text-sm text-[#bbcbba]">
                 <MapPin className="w-4 h-4 mt-0.5 text-[#2fe378] shrink-0" />
-                Surat, Gujarat, India
+                {COMPANY_INFO.location}
               </li>
             </ul>
           </div>

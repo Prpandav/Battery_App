@@ -15,13 +15,18 @@ import { Button } from '../components/ui/Button';
 import { Input, Textarea } from '../components/ui/Input';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { customBuildService } from '../services';
-import { CHEMISTRY_OPTIONS } from '../constants';
+import {
+  BATTERY_STANDARDS,
+  CANONICAL_CATEGORIES,
+  CHEMISTRY_OPTIONS,
+  COMPANY_INFO,
+} from '../constants';
 import { useAsync } from '../hooks/useAsync';
 import { getWhatsAppLink } from '../utils';
 import type { CustomBuildFormData } from '../types';
 
 const LIFEPO4_VALUE = CHEMISTRY_OPTIONS[0].value;
-const LIFEPO4_CELL_VOLTAGE = 3.2;
+const LIFEPO4_CELL_VOLTAGE = BATTERY_STANDARDS.cellVoltage;
 
 const INITIAL_FORM: CustomBuildFormData = {
   name: '',
@@ -36,19 +41,16 @@ const INITIAL_FORM: CustomBuildFormData = {
 };
 
 const PROCESS_STEPS = [
-  { num: '01', title: 'Share Needs', desc: 'Pick voltage, capacity & use' },
-  { num: '02', title: 'Design Check', desc: 'Team checks safety & BMS' },
-  { num: '03', title: 'Sample & Test', desc: 'Full load & heat testing' },
-  { num: '04', title: 'Ready to Ship', desc: 'Quality check & delivery' },
+  { num: '01', title: 'Pick Specs', desc: 'Choose voltage, Ah & use' },
+  { num: '02', title: 'Engineering Quote', desc: 'Team verifies fit & BMS' },
+  { num: '03', title: 'Build Sample', desc: 'Load-tested to your specs' },
+  { num: '04', title: 'Dispatch', desc: 'Packed & shipped safely' },
 ];
 
 const VOLTAGE_PRESETS = ['12.8', '24', '36', '48', '60', '72'];
 const CAPACITY_PRESETS = ['6', '12', '24', '50', '100', '200'];
 const APPLICATION_PRESETS = [
-  'Bike / Two-Wheeler',
-  'Agri Sprayer Pump',
-  'Solar Storage',
-  'Home UPS / Inverter',
+  ...CANONICAL_CATEGORIES.slice(0, 4).map((cat) => cat.label),
   'Machine / Other',
 ];
 const QUANTITY_PRESETS = ['1–5 Samples', '10–25 Units', '50+ Units', '100+ Bulk'];
@@ -130,7 +132,7 @@ export default function CustomBuildPage() {
     const volts = parseNumeric(sourceForm.voltage);
     const ampHours = parseNumeric(sourceForm.capacity);
     const estEnergy = volts && ampHours ? ` (~${formatEnergy(volts * ampHours)})` : '';
-    const msg = `Hello! I want a Custom LiFePO4 Battery Pack:\n\n• Voltage: ${sourceForm.voltage || 'TBD'}V\n• Capacity: ${sourceForm.capacity || 'TBD'}Ah${estEnergy}\n• Battery Type: ${sourceForm.chemistry}\n• Use Case: ${sourceForm.application || 'Custom'}\n• Quantity: ${sourceForm.quantity || 'TBD'}${sourceForm.additionalRequirements ? `\n• Notes: ${sourceForm.additionalRequirements}` : ''}`;
+    const msg = `Hello ${COMPANY_INFO.name}, I want ${CANONICAL_CATEGORIES[4].label}:\n\n• Voltage: ${sourceForm.voltage || 'TBD'}V\n• Capacity: ${sourceForm.capacity || 'TBD'}Ah${estEnergy}\n• Battery Type: ${BATTERY_STANDARDS.chemistry}\n• Use Case: ${sourceForm.application || 'Custom'}\n• Quantity: ${sourceForm.quantity || 'TBD'}${sourceForm.additionalRequirements ? `\n• Notes: ${sourceForm.additionalRequirements}` : ''}`;
     window.open(getWhatsAppLink(msg), '_blank', 'noopener,noreferrer');
   };
 
@@ -140,7 +142,7 @@ export default function CustomBuildPage() {
       <header className="mb-6 sm:mb-7">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e7f1e4] border border-[#bbcbba] text-[11px] font-mono font-semibold text-[#006d34] uppercase tracking-wider mb-2.5">
           <span className="w-2 h-2 rounded-full bg-[#00d26a] animate-pulse" />
-          Custom LiFePO₄ Battery Packs • Surat, India
+          {CANONICAL_CATEGORIES[4].label} • {COMPANY_INFO.shortLocation}
         </div>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
@@ -148,7 +150,7 @@ export default function CustomBuildPage() {
               Custom Battery Builder
             </h1>
             <p className="text-sm sm:text-[15px] text-[#6c7b6c] mt-1 max-w-2xl">
-              Choose your required voltage, capacity, and box needs below. Our team will build and test a safe LiFePO₄ battery pack made for your product.
+              Choose your required voltage, capacity, and box needs below. Our team will build and test a safe {BATTERY_STANDARDS.chemistry} battery pack made for your product.
             </p>
           </div>
 
@@ -402,17 +404,17 @@ export default function CustomBuildPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#006d34] shrink-0" />
-                    <span className="font-bold text-sm text-[#151e16]">
-                      LiFePO₄ (Lithium Iron Phosphate)
-                    </span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full bg-[#006d34] text-white text-[10px] font-mono font-semibold">
-                    ONLY WE BUILD
+                  <span className="font-bold text-sm text-[#151e16]">
+                    {BATTERY_STANDARDS.chemistryFull}
                   </span>
                 </div>
-                <p className="text-xs text-[#3c4a3d] leading-relaxed">
-                  All custom battery packs use safe Grade-A LiFePO₄ cells (3.2V per cell • 2,000+ cycles • high heat safety).
-                </p>
+                <span className="px-2 py-0.5 rounded-full bg-[#006d34] text-white text-[10px] font-mono font-semibold">
+                  ONLY WE BUILD
+                </span>
+              </div>
+              <p className="text-xs text-[#3c4a3d] leading-relaxed">
+                All custom packs use Grade-A {BATTERY_STANDARDS.chemistry} cells ({BATTERY_STANDARDS.cellVoltage}V per cell • {BATTERY_STANDARDS.deepCycleRange} deep cycles).
+              </p>
               </div>
             </div>
 
@@ -680,23 +682,23 @@ export default function CustomBuildPage() {
               </button>
             </div>
 
-            {/* Plain-English Quality Promise */}
+            {/* Custom Build Order Promise */}
             <div className="rounded-2xl bg-white border border-[#dce5d9] p-4 sm:p-5 shadow-sm">
               <h3 className="text-xs font-mono uppercase tracking-wider font-semibold text-[#006d34] mb-3">
-                Why Build With Us?
+                What We Confirm With You
               </h3>
               <ul className="space-y-2.5 text-xs sm:text-sm text-[#3c4a3d]">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#006d34] shrink-0 mt-0.5" />
-                  <span>Grade-A LiFePO₄ cells paired with a reliable safety BMS</span>
+                  <span>Exact outer dimensions &amp; connector plug fit</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#006d34] shrink-0 mt-0.5" />
-                  <span>Built to fit your exact box dimensions and connector plug</span>
+                  <span>Matched BMS rating for your continuous &amp; peak load</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#006d34] shrink-0 mt-0.5" />
-                  <span>Tested in Surat for safe charging, voltage, and backup load</span>
+                  <span>Pricing, sample lead time &amp; charger recommendation</span>
                 </li>
               </ul>
             </div>

@@ -8,6 +8,7 @@ import {
   Cpu,
   MapPin,
   RefreshCw,
+  RotateCcw,
   Share2,
   ShieldCheck,
   Zap,
@@ -18,41 +19,8 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { ProductImageGallery } from '../components/products/ProductImageGallery';
-import { PRODUCT_CATEGORIES, ROUTES, WHATSAPP_CONFIG } from '../constants';
-import type { Product } from '../types';
+import { COMPANY_INFO, PRODUCT_CATEGORIES, ROUTES } from '../constants';
 import { getWhatsAppLink, formatPrice, getProductImages } from '../utils';
-
-// ─── Mock product for fallback when API is offline ───────────────────────────
-const MOCK_PRODUCT: Product = {
-  _id: '1',
-  name: '12V 12Ah Sprayer Battery',
-  slug: '12v-12ah-sprayer',
-  tagline: 'High-durability LiFePO4 cells engineered for continuous sprayer pump operation.',
-  description:
-    'The Dev Lithium 12V 12Ah is purpose-built for agricultural sprayer pumps. Utilising premium LiFePO4 cells, it delivers consistent voltage under sustained motor loads while the integrated BMS protects against all common fault conditions.',
-  category: 'sprayer',
-  inStock: true,
-  isWholesaleOnly: false,
-  specs: {
-    chemistry: 'LiFePO4',
-    nominalVoltage: '12.8V',
-    capacity: '12Ah',
-    energy: '153.6Wh',
-    cycleLife: '>2000 Cycles',
-    weight: '1.5kg',
-    dimensions: '151 x 98 x 101 mm',
-  },
-  bmsFeatures: [
-    { title: 'Over-charge Protection', description: 'Prevents voltage spikes above safe limits.' },
-    { title: 'Over-discharge Protection', description: 'Safeguards cell integrity at low capacity.' },
-    { title: 'Short-circuit Protection', description: 'Instant disconnect on fault detection.' },
-    { title: 'Thermal Protection', description: 'Active temperature monitoring and cutoff.' },
-  ],
-  applications: ['Agricultural Sprayers', 'Small Solar Storage', '12V DC Pumps'],
-  relatedProducts: [],
-  createdAt: '',
-  updatedAt: '',
-};
 
 const SPEC_LABELS: Record<string, string> = {
   chemistry: 'Chemistry',
@@ -68,8 +36,7 @@ type DetailTab = 'specs' | 'bms' | 'applications';
 
 export default function ProductDetailPage() {
   const { id: slug = '' } = useParams<{ id: string }>();
-  const { product: apiProduct, isLoading, error } = useProduct(slug);
-  const product = apiProduct ?? MOCK_PRODUCT;
+  const { product, isLoading, error, refetch } = useProduct(slug);
 
   const [activeTab, setActiveTab] = useState<DetailTab>('specs');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -80,6 +47,52 @@ export default function ProductDetailPage() {
   }, [slug]);
 
   if (isLoading) return <PageSpinner message="Loading product..." />;
+
+  if (error || !product) {
+    return (
+      <div className="max-w-[760px] mx-auto px-4 sm:px-6 py-12 sm:py-20">
+        <div className="bg-white rounded-2xl border border-[#dce5d9] p-6 sm:p-10 text-center shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[#f3fcef] border border-[#dce5d9] flex items-center justify-center mx-auto mb-3 text-[#006d34]">
+            <BatteryCharging className="w-6 h-6" />
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#151e16] mb-2">
+            {error ? 'Unable to load this battery' : 'Battery not found'}
+          </h1>
+          <p className="text-sm text-[#6c7b6c] max-w-md mx-auto mb-6">
+            {error || 'This product may have been removed or the link may be incorrect.'}
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-2.5">
+            {error && (
+              <button
+                type="button"
+                onClick={refetch}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#006d34] text-white text-sm font-semibold hover:bg-[#005a2b] transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Try Again
+              </button>
+            )}
+            <Link
+              to={ROUTES.PRODUCTS}
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-[#bbcbba] bg-white text-[#151e16] text-sm font-semibold hover:bg-[#f3fcef] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Products
+            </Link>
+            <a
+              href={getWhatsAppLink(`Hello ${COMPANY_INFO.name}, I was looking for a battery pack (${slug}).`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-[#25D366] text-[#006d34] text-sm font-semibold hover:bg-[#f3fcef] transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+              WhatsApp Us
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Merge legacy cover imageUrl + multi-angle images[] cleanly without duplicates
   const galleryImages = getProductImages(product);
@@ -102,7 +115,7 @@ export default function ProductDetailPage() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${product.name} | DEV Lithium Battery`,
+          title: `${product.name} | ${COMPANY_INFO.name}`,
           text: product.tagline,
           url,
         });
@@ -149,12 +162,6 @@ export default function ProductDetailPage() {
         <span className="text-[#151e16] font-medium truncate">{product.name}</span>
       </nav>
 
-      {error && (
-        <div className="mb-4 px-3.5 py-2.5 rounded-lg bg-[#ffdad6] text-[#93000a] text-xs sm:text-sm">
-          API unavailable — showing demo product.
-        </div>
-      )}
-
       {/* Above-the-Fold Split Hero */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-start">
         {/* Left Column: Multi-Image Gallery (Sticky on Windows/Desktop) */}
@@ -175,7 +182,7 @@ export default function ProductDetailPage() {
             </div>
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#dce5d9] text-xs font-medium text-[#151e16]">
               <MapPin className="w-4 h-4 text-[#006d34] shrink-0" />
-              <span className="truncate">Made in Surat</span>
+              <span className="truncate">Made in {COMPANY_INFO.city}</span>
             </div>
           </div>
         </div>
@@ -328,7 +335,7 @@ export default function ProductDetailPage() {
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#e7f1e4] text-[11px] font-medium text-[#006d34]">
               <MapPin className="w-3 h-3" />
-              Made in Surat
+              Made in {COMPANY_INFO.city}
             </span>
           </div>
         </div>
@@ -489,10 +496,10 @@ export default function ProductDetailPage() {
             <div className="p-4 rounded-xl bg-[#f3fcef] border border-[#dce5d9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-[#151e16]">
-                  DEV Lithium Battery — Manufacturer Support
+                  {COMPANY_INFO.name} — Manufacturer Support
                 </p>
                 <p className="text-xs text-[#3c4a3d] mt-0.5">
-                  Manufactured in Surat, Gujarat • Helpline {WHATSAPP_CONFIG.number}
+                  Manufactured in {COMPANY_INFO.shortLocation} • Helpline {COMPANY_INFO.phoneDisplay}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

@@ -11,7 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
-import { APP_NAME, APP_YEAR, ROUTES, WHATSAPP_CONFIG } from '../constants';
+import { APP_YEAR, COMPANY_INFO, ROUTES } from '../constants';
 import { getWhatsAppLink } from '../utils';
 
 const HIGHLIGHTS = [
@@ -78,7 +78,7 @@ const SECTIONS = [
     num: '06',
     shortLabel: 'Your Rights',
     title: 'Your Rights',
-    content: `You can ask to access, correct, or delete your personal data at any time, or withdraw consent for product update messages. To make a request, message us on WhatsApp (${WHATSAPP_CONFIG.number}) and our team will respond promptly.`,
+    content: `You can ask to access, correct, or delete your personal data at any time, or withdraw consent for product update messages. To make a request, message us on WhatsApp (${COMPANY_INFO.phoneDisplay}) and our team will respond promptly.`,
   },
   {
     id: 'changes',
@@ -93,7 +93,7 @@ const SECTIONS = [
     num: '08',
     shortLabel: 'Contact',
     title: 'Contact for Privacy Questions',
-    content: `If you have any questions about this privacy policy or how we handle your data, reach out directly to our Surat team on WhatsApp (${WHATSAPP_CONFIG.number}).`,
+    content: `If you have any questions about this privacy policy or how we handle your data, reach out directly to our ${COMPANY_INFO.city} team on WhatsApp (${COMPANY_INFO.phoneDisplay}).`,
   },
 ];
 
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="text-sm sm:text-base text-[#6c7b6c] mt-2 max-w-2xl leading-relaxed">
-          Plain-English summary of how <strong className="text-[#151e16]">{APP_NAME}</strong>{' '}
+          Plain-English summary of how <strong className="text-[#151e16]">{COMPANY_INFO.name}</strong>{' '}
           collects, protects, and uses the contact details you share with us.
         </p>
       </header>
@@ -248,7 +248,7 @@ export default function PrivacyPage() {
 
         <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
           <a
-            href={getWhatsAppLink('Hello DEV Lithium Battery, I have a question regarding my personal data / privacy policy.')}
+            href={getWhatsAppLink(`Hello ${COMPANY_INFO.name}, I have a question regarding my personal data / privacy policy.`)}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#00d26a] text-[#151e16] text-xs sm:text-sm font-bold hover:bg-[#2fe378] active:scale-[0.98] transition-all"

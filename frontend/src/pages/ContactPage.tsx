@@ -17,7 +17,12 @@ import { Button } from '../components/ui/Button';
 import { Input, Textarea } from '../components/ui/Input';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { contactService } from '../services';
-import { ROUTES, WHATSAPP_CONFIG } from '../constants';
+import {
+  CANONICAL_CATEGORIES,
+  COMPANY_INFO,
+  ROUTES,
+  WHATSAPP_CONFIG,
+} from '../constants';
 import { useAsync } from '../hooks/useAsync';
 import { getWhatsAppLink } from '../utils';
 import type { ContactFormData } from '../types';
@@ -31,9 +36,10 @@ const INITIAL_FORM: ContactFormData = {
 };
 
 const TOPIC_PRESETS = [
-  'Bike Battery Fitment',
-  'Sprayer Pump Battery',
-  'Custom Size / Voltage',
+  `${CANONICAL_CATEGORIES[0].label} Fitment`,
+  CANONICAL_CATEGORIES[1].label,
+  `${CANONICAL_CATEGORIES[2].label} / ${CANONICAL_CATEGORIES[3].label}`,
+  CANONICAL_CATEGORIES[4].label,
   'Charger / Warranty Help',
   'Dealer / Bulk Order',
 ];
@@ -41,7 +47,7 @@ const TOPIC_PRESETS = [
 function getSuratSupportStatus(): { isOpen: boolean; label: string } {
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Kolkata',
+      timeZone: COMPANY_INFO.timezone,
       weekday: 'short',
       hour: 'numeric',
       hour12: false,
@@ -49,15 +55,18 @@ function getSuratSupportStatus(): { isOpen: boolean; label: string } {
 
     const weekday = parts.find((p) => p.type === 'weekday')?.value ?? '';
     const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? -1);
-    const isWorkingDay = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].includes(weekday);
-    const isWorkingHour = hour >= 9 && hour < 18;
+    const isWorkingDay = COMPANY_INFO.workingDays.includes(weekday);
+    const isWorkingHour = hour >= COMPANY_INFO.openHour && hour < COMPANY_INFO.closeHour;
 
     if (isWorkingDay && isWorkingHour) {
-      return { isOpen: true, label: 'Team Online Now • Mon–Sat, 9 AM – 6 PM IST' };
+      return { isOpen: true, label: `Team Online Now • ${COMPANY_INFO.supportHoursShort}` };
     }
-    return { isOpen: false, label: 'Support Hours: Mon–Sat, 9 AM – 6 PM IST (WhatsApp 24/7)' };
+    return {
+      isOpen: false,
+      label: `Support Hours: ${COMPANY_INFO.supportHoursShort} (WhatsApp 24/7)`,
+    };
   } catch {
-    return { isOpen: false, label: 'Mon–Sat, 9:00 AM – 6:00 PM IST' };
+    return { isOpen: false, label: COMPANY_INFO.supportHours };
   }
 }
 
@@ -70,7 +79,6 @@ export default function ContactPage() {
   const { isLoading, error, execute } = useAsync<null>();
 
   const supportStatus = getSuratSupportStatus();
-  const cleanTel = WHATSAPP_CONFIG.number.replace(/\s+/g, '');
 
   useEffect(() => {
     return () => {
@@ -91,7 +99,7 @@ export default function ContactPage() {
   const handleCopyPhone = async () => {
     if (!navigator.clipboard?.writeText) return;
     try {
-      await navigator.clipboard.writeText(WHATSAPP_CONFIG.number);
+      await navigator.clipboard.writeText(COMPANY_INFO.phoneDisplay);
       setCopiedPhone(true);
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
@@ -118,7 +126,7 @@ export default function ContactPage() {
   };
 
   const waTopicMessage = form.subject
-    ? `Hello DEV Lithium Battery, I have an inquiry regarding: ${form.subject}`
+    ? `Hello ${COMPANY_INFO.name}, I have an inquiry regarding: ${form.subject}`
     : WHATSAPP_CONFIG.defaultMessage;
 
   return (
@@ -134,10 +142,10 @@ export default function ContactPage() {
           {supportStatus.label}
         </div>
         <h1 className="text-2xl sm:text-4xl font-bold text-[#151e16] tracking-tight">
-          Contact <span className="text-[#006d34]">DEV Lithium</span>
+          Contact <span className="text-[#006d34]">{COMPANY_INFO.shortName}</span>
         </h1>
         <p className="text-sm sm:text-base text-[#6c7b6c] mt-1.5 max-w-2xl leading-relaxed">
-          Talk directly with our Surat battery team for fitment help, custom battery pricing,
+          Talk directly with our {COMPANY_INFO.city} battery team for fitment help, custom battery pricing,
           warranty questions, or wholesale dealer orders.
         </p>
       </header>
@@ -161,7 +169,9 @@ export default function ContactPage() {
               </p>
               <p className="text-sm sm:text-base font-bold text-white">Chat on WhatsApp</p>
               <p className="text-xs text-[#bbcbba] truncate">
-                {form.subject ? `Pre-filled: ${form.subject}` : 'Tap for quick reply from Surat team'}
+                {form.subject
+                  ? `Pre-filled: ${form.subject}`
+                  : `Tap for quick reply from ${COMPANY_INFO.city} team`}
               </p>
             </div>
             <ArrowRight className="w-4 h-4 text-[#00d26a] shrink-0 group-hover:translate-x-0.5 transition-transform" />
@@ -169,14 +179,14 @@ export default function ContactPage() {
 
           {/* Call Card + Separate One-Tap Copy Button */}
           <div className="flex items-center justify-between gap-2 p-4 rounded-2xl bg-white border border-[#dce5d9] shadow-sm">
-            <a href={`tel:${cleanTel}`} className="flex items-center gap-3.5 min-w-0 flex-1 group">
+            <a href={COMPANY_INFO.phoneHref} className="flex items-center gap-3.5 min-w-0 flex-1 group">
               <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#e7f1e4] group-hover:bg-[#006d34] group-hover:text-white text-[#006d34] transition-colors shrink-0">
                 <Phone className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-mono text-[#6c7b6c] mb-0.5">Tap to Call</p>
                 <p className="text-sm font-bold text-[#006d34] group-hover:underline truncate">
-                  {WHATSAPP_CONFIG.number}
+                  {COMPANY_INFO.phoneDisplay}
                 </p>
               </div>
             </a>
@@ -213,7 +223,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <p className="text-xs font-mono text-[#6c7b6c] mb-0.5">Manufacturing Unit</p>
-                <p className="text-sm font-semibold text-[#151e16]">Surat, Gujarat, India</p>
+                <p className="text-sm font-semibold text-[#151e16]">{COMPANY_INFO.location}</p>
               </div>
             </div>
 
@@ -223,7 +233,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <p className="text-xs font-mono text-[#6c7b6c] mb-0.5">Support Hours</p>
-                <p className="text-sm font-semibold text-[#151e16]">Mon–Sat, 9:00 AM – 6:00 PM IST</p>
+                <p className="text-sm font-semibold text-[#151e16]">{COMPANY_INFO.supportHours}</p>
               </div>
             </div>
           </div>
@@ -277,7 +287,7 @@ export default function ContactPage() {
                 <a
                   href={getWhatsAppLink(
                     submittedSnapshot
-                      ? `Hello DEV Lithium Battery, I just sent a web inquiry (${submittedSnapshot.subject}) from ${submittedSnapshot.name}.`
+                      ? `Hello ${COMPANY_INFO.name}, I just sent a web inquiry (${submittedSnapshot.subject}) from ${submittedSnapshot.name}.`
                       : WHATSAPP_CONFIG.defaultMessage,
                   )}
                   target="_blank"

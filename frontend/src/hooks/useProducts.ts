@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { productService } from '../services';
 import type { Product, FilterState } from '../types';
 
@@ -6,6 +6,11 @@ export function useProducts(filters: FilterState) {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const refetch = useCallback(() => {
+    setReloadKey((k) => k + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -18,6 +23,7 @@ export function useProducts(filters: FilterState) {
         if (!cancelled) setProducts(res.data);
       } catch (err) {
         if (!cancelled) {
+          setProducts([]);
           setError(err instanceof Error ? err.message : 'Failed to load products');
         }
       } finally {
@@ -27,15 +33,20 @@ export function useProducts(filters: FilterState) {
 
     fetchProducts();
     return () => { cancelled = true; };
-  }, [filters.category, filters.search]);
+  }, [filters.category, filters.search, reloadKey]);
 
-  return { products, isLoading, error };
+  return { products, isLoading, error, refetch };
 }
 
 export function useProduct(slug: string) {
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const refetch = useCallback(() => {
+    setReloadKey((k) => k + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,6 +59,7 @@ export function useProduct(slug: string) {
         if (!cancelled) setProduct(res.data);
       } catch (err) {
         if (!cancelled) {
+          setProduct(null);
           setError(err instanceof Error ? err.message : 'Product not found');
         }
       } finally {
@@ -57,9 +69,9 @@ export function useProduct(slug: string) {
 
     if (slug) fetchProduct();
     return () => { cancelled = true; };
-  }, [slug]);
+  }, [slug, reloadKey]);
 
-  return { product, isLoading, error };
+  return { product, isLoading, error, refetch };
 }
 
 export function useProductById(id: string) {

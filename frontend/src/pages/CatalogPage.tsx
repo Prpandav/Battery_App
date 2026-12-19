@@ -5,6 +5,7 @@ import {
   BatteryCharging,
   CheckCircle2,
   Images,
+  RotateCcw,
   Search,
   SlidersHorizontal,
   X,
@@ -14,87 +15,14 @@ import { PageSpinner } from '../components/ui/Spinner';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
-import { PRODUCT_CATEGORIES, ROUTES } from '../constants';
-import type { FilterState, ProductCategory, Product } from '../types';
+import {
+  BATTERY_STANDARDS,
+  COMPANY_INFO,
+  PRODUCT_CATEGORIES,
+  ROUTES,
+} from '../constants';
+import type { FilterState, ProductCategory } from '../types';
 import { getWhatsAppLink, formatPrice, getProductImages } from '../utils';
-
-// ─── Mock Seed Data (used when API is unavailable) ────────────────────────────
-const MOCK_PRODUCTS: Product[] = [
-  {
-    _id: '1',
-    name: '12V 12Ah Sprayer Battery',
-    slug: '12v-12ah-sprayer',
-    tagline: 'LiFePO4 • 2000+ Cycles',
-    description:
-      'High-durability lithium-ion cells engineered for continuous discharge in agricultural sprayer pumps. Features advanced BMS protection.',
-    category: 'sprayer' as ProductCategory,
-    price: 3500,
-    inStock: true,
-    isWholesaleOnly: false,
-    specs: {
-      chemistry: 'LiFePO4',
-      nominalVoltage: '12.8V',
-      capacity: '12Ah',
-      energy: '153.6Wh',
-      cycleLife: '>2000 Cycles',
-      weight: '1.5kg',
-      dimensions: '151 x 98 x 101 mm',
-    },
-    bmsFeatures: [],
-    applications: ['Agricultural Sprayers'],
-    createdAt: '',
-    updatedAt: '',
-  },
-  {
-    _id: '2',
-    name: '48V 20Ah e-Bike Pack',
-    slug: '48v-20ah-ebike',
-    tagline: 'LiFePO4 • 2000+ Cycles',
-    description:
-      'High-capacity pack designed for extended range electric bicycles. Aluminum casing for superior thermal management.',
-    category: 'ebike' as ProductCategory,
-    price: 18500,
-    inStock: true,
-    isWholesaleOnly: false,
-    specs: {
-      chemistry: 'LiFePO4',
-      nominalVoltage: '48V',
-      capacity: '20Ah',
-      energy: '960Wh',
-      cycleLife: '>2000 Cycles',
-      weight: '5.8kg',
-      dimensions: '350 x 120 x 80 mm',
-    },
-    bmsFeatures: [],
-    applications: ['Electric Bikes'],
-    createdAt: '',
-    updatedAt: '',
-  },
-  {
-    _id: '3',
-    name: '24V 100Ah Deep Cycle',
-    slug: '24v-100ah-deep-cycle',
-    tagline: 'LiFePO4 • 3000+ Cycles',
-    description:
-      'Heavy-duty energy storage for off-grid solar and inverter applications. Scalable architecture with integrated communication ports.',
-    category: 'inverter' as ProductCategory,
-    inStock: true,
-    isWholesaleOnly: true,
-    specs: {
-      chemistry: 'LiFePO4',
-      nominalVoltage: '24V',
-      capacity: '100Ah',
-      energy: '2400Wh',
-      cycleLife: '>3000 Cycles',
-      weight: '22kg',
-      dimensions: '520 x 240 x 218 mm',
-    },
-    bmsFeatures: [],
-    applications: ['Inverter Systems', 'Solar Storage'],
-    createdAt: '',
-    updatedAt: '',
-  },
-];
 
 type SortOrder = 'featured' | 'price-asc' | 'price-desc';
 
@@ -119,35 +47,19 @@ export default function CatalogPage() {
     search: debouncedSearch,
   };
 
-  const { products: apiProducts, isLoading, error } = useProducts(filters);
-  const products = error ? MOCK_PRODUCTS : apiProducts;
+  const { products, isLoading, error, refetch } = useProducts(filters);
 
   const filtered = useMemo(() => {
-    let list = products;
-
-    if (error) {
-      if (filters.category !== 'all') {
-        list = list.filter((p) => p.category === filters.category);
-      }
-      if (filters.search) {
-        const q = filters.search.toLowerCase();
-        list = list.filter(
-          (p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.tagline.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q)
-        );
-      }
-    }
-
     if (sortOrder === 'price-asc') {
-      return [...list].sort((a, b) => (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER));
+      return [...products].sort(
+        (a, b) => (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER),
+      );
     }
     if (sortOrder === 'price-desc') {
-      return [...list].sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
+      return [...products].sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
     }
-    return list;
-  }, [products, filters.category, filters.search, sortOrder, error]);
+    return products;
+  }, [products, sortOrder]);
 
   const handleCategoryChange = (cat: string) => {
     setSearchParams(cat !== 'all' ? { category: cat } : {});
@@ -161,7 +73,7 @@ export default function CatalogPage() {
   };
 
   const handleWholesaleListRequest = () => {
-    const msg = 'Hello! Could you please share the latest DEV Lithium Battery wholesale price list and product catalog?';
+    const msg = `Hello! Could you please share the latest ${COMPANY_INFO.name} wholesale price list and product catalog?`;
     window.open(getWhatsAppLink(msg), '_blank', 'noopener,noreferrer');
   };
 
@@ -172,15 +84,15 @@ export default function CatalogPage() {
       {/* Compact MNC Catalog Header */}
       <header className="mb-5 sm:mb-7">
         <p className="text-[11px] font-mono font-semibold tracking-widest text-[#006d34] uppercase mb-1.5">
-          DEV Lithium • Product Catalog
+          {COMPANY_INFO.shortName} • Product Catalog
         </p>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#151e16] tracking-tight">
-              Precision LiFePO₄ Battery Solutions
+              {BATTERY_STANDARDS.chemistry} Battery Range
             </h1>
             <p className="text-sm sm:text-[15px] text-[#6c7b6c] mt-1 max-w-2xl">
-              Engineered with Grade-A cells and smart BMS protection for bikes, sprayers, solar, and backup power.
+              Browse live ready-to-order packs by category, voltage, or capacity.
             </p>
           </div>
 
@@ -272,16 +184,39 @@ export default function CatalogPage() {
         </div>
       </section>
 
-      {/* Loading & API Status */}
+      {/* Loading & Error States (Live API — No Mock Fallback) */}
       {isLoading && <PageSpinner message="Loading products..." />}
       {error && !isLoading && (
-        <div className="mb-5 px-3.5 py-2.5 rounded-xl bg-[#ffdad6] text-[#93000a] text-xs sm:text-sm">
-          API unavailable — showing demo products.
+        <div className="bg-white rounded-2xl border border-[#dce5d9] text-center py-12 px-6 mb-6 shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[#ffdad6]/70 flex items-center justify-center mx-auto mb-3 text-[#ba1a1a]">
+            <BatteryCharging className="w-6 h-6" />
+          </div>
+          <p className="font-bold text-[#151e16] text-base">Unable to load products right now</p>
+          <p className="text-sm text-[#6c7b6c] mt-1 max-w-md mx-auto">{error}</p>
+          <div className="mt-5 flex flex-col sm:flex-row justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={refetch}
+              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-[#006d34] text-white text-xs sm:text-sm font-semibold hover:bg-[#005a2b] transition-colors"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Try Again
+            </button>
+            <a
+              href={getWhatsAppLink(`Hello ${COMPANY_INFO.name}, I need help checking your battery catalog.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg border border-[#25D366] text-[#006d34] text-xs sm:text-sm font-semibold hover:bg-[#f3fcef] transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+              Ask on WhatsApp
+            </a>
+          </div>
         </div>
       )}
 
       {/* Empty State */}
-      {!isLoading && filtered.length === 0 && (
+      {!isLoading && !error && filtered.length === 0 && (
         <div className="bg-white rounded-2xl border border-[#dce5d9] text-center py-14 px-6">
           <div className="w-12 h-12 rounded-2xl bg-[#f3fcef] border border-[#dce5d9] flex items-center justify-center mx-auto mb-3 text-[#006d34]">
             <SlidersHorizontal className="w-6 h-6" />
@@ -477,7 +412,7 @@ export default function CatalogPage() {
             Need a custom voltage, box size, or bulk dealer pricing?
           </h2>
           <p className="text-xs sm:text-sm text-[#bbcbba] mt-1 max-w-2xl">
-            Manufactured in Surat, Gujarat with custom LiFePO₄ cell configurations and smart BMS ratings.
+            Built in {COMPANY_INFO.shortLocation} with custom {BATTERY_STANDARDS.chemistry} voltage, dimensions, and dealer supply options.
           </p>
         </div>
 

@@ -19,7 +19,12 @@ import { Button } from '../components/ui/Button';
 import { Input, Textarea } from '../components/ui/Input';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { partnerService } from '../services';
-import { VOLUME_OPTIONS, WHATSAPP_CONFIG } from '../constants';
+import {
+  BATTERY_STANDARDS,
+  CANONICAL_CATEGORIES,
+  COMPANY_INFO,
+  VOLUME_OPTIONS,
+} from '../constants';
 import { useAsync } from '../hooks/useAsync';
 import { getWhatsAppLink } from '../utils';
 import type { PartnerFormData } from '../types';
@@ -48,29 +53,24 @@ const VOLUME_TIER_META: Record<string, { tier: string; hint: string }> = {
   '200+': { tier: 'OEM / Bulk Partner', hint: 'Factory volume & custom pack support' },
 };
 
-const PRODUCT_INTEREST_CHIPS = [
-  'Bike Self-Start (4L / 5L / MINI)',
-  'Agri Sprayer Packs',
-  'Solar & Inverter Batteries',
-  'Custom LiFePO4 Packs',
-];
+const PRODUCT_INTEREST_CHIPS = CANONICAL_CATEGORIES.map((cat) => cat.label);
 
 const BENEFITS = [
   {
-    title: 'Direct Factory Rates',
-    desc: 'Buy straight from our Surat manufacturing unit with fair dealer margins.',
+    title: 'Direct Factory Margins',
+    desc: `Buy straight from our ${COMPANY_INFO.city} manufacturing unit with fair dealer pricing.`,
   },
   {
-    title: 'Grade-A LiFePO₄ Quality',
-    desc: 'Every pack is tested for voltage, charging, and safety BMS protection.',
+    title: 'GST Billing & Documentation',
+    desc: 'Proper GST invoice on every wholesale order with clear warranty terms.',
   },
   {
-    title: 'GST Bill & Warranty Support',
-    desc: 'Proper GST invoice on every order and clear warranty assistance.',
+    title: 'Priority Stock Allocation',
+    desc: 'Faster dispatch for repeat dealers and scheduled stock replenishment.',
   },
   {
-    title: 'Priority Stock & Dispatch',
-    desc: 'Fast dispatch for repeat dealers and custom sizing for bulk buyers.',
+    title: 'OEM & Bulk Sizing',
+    desc: `Custom voltage and box sizes supported for larger dealer and fleet orders.`,
   },
 ];
 
@@ -143,7 +143,7 @@ export default function PartnerPage() {
   const handleWhatsAppPartner = (source: PartnerFormData) => {
     const volLabel =
       VOLUME_OPTIONS.find((v) => v.value === source.annualVolume)?.label ?? source.annualVolume;
-    const msg = `Hello! I would like to apply as a DEV Lithium Partner / Dealer:\n\n• Company: ${source.companyName || 'TBD'}\n• Contact: ${source.contactName || 'TBD'}\n• Phone: ${source.phone || 'TBD'}\n• Expected Volume: ${volLabel}\n• Products: ${source.productInterest || 'LiFePO4 Battery Range'}${source.message ? `\n• Notes: ${source.message}` : ''}`;
+    const msg = `Hello ${COMPANY_INFO.name}! I would like to apply as a Partner / Dealer:\n\n• Company: ${source.companyName || 'TBD'}\n• Contact: ${source.contactName || 'TBD'}\n• Phone: ${source.phone || 'TBD'}\n• Expected Volume: ${volLabel}\n• Products: ${source.productInterest || `${BATTERY_STANDARDS.chemistry} Battery Range`}${source.message ? `\n• Notes: ${source.message}` : ''}`;
     window.open(getWhatsAppLink(msg), '_blank', 'noopener,noreferrer');
   };
 
@@ -153,16 +153,16 @@ export default function PartnerPage() {
       <header className="mb-6 sm:mb-7">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e7f1e4] border border-[#bbcbba] text-[11px] font-mono font-semibold text-[#006d34] uppercase tracking-wider mb-2.5">
           <span className="w-2 h-2 rounded-full bg-[#00d26a] animate-pulse" />
-          Wholesale &amp; Dealer Program • Surat, India
+          Wholesale &amp; Dealer Program • {COMPANY_INFO.shortLocation}
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#151e16] tracking-tight">
-              Partner With DEV Lithium
+              Partner With {COMPANY_INFO.shortName}
             </h1>
             <p className="text-sm sm:text-[15px] text-[#6c7b6c] mt-1 max-w-2xl">
-              Become an authorized dealer or bulk buyer. Get direct factory wholesale prices, tested LiFePO₄ batteries, GST invoices, and fast support.
+              Become an authorized dealer or bulk buyer. Get direct factory wholesale prices, tested {BATTERY_STANDARDS.chemistry} batteries, GST invoices, and fast support.
             </p>
           </div>
 
@@ -297,7 +297,7 @@ export default function PartnerPage() {
               </span>
             </div>
             <p className="text-xs text-[#e7f1e4]">
-              Direct factory rates • Grade-A LiFePO₄ • GST billing &amp; warranty support
+              Direct factory rates • {BATTERY_STANDARDS.chemistry} range • GST billing &amp; warranty support
             </p>
           </div>
 
@@ -537,7 +537,7 @@ export default function PartnerPage() {
                 <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10">
                   <span className="font-mono uppercase text-[#bbcbba] shrink-0">Products</span>
                   <span className="font-semibold text-white truncate">
-                    {form.productInterest || 'All LiFePO₄ models'}
+                    {form.productInterest || `All ${BATTERY_STANDARDS.chemistry} models`}
                   </span>
                 </div>
               </div>
@@ -552,7 +552,7 @@ export default function PartnerPage() {
               </button>
 
               <p className="text-[11px] text-[#bbcbba] text-center mt-2.5 font-mono">
-                Direct Helpline: {WHATSAPP_CONFIG.number}
+                Direct Helpline: {COMPANY_INFO.phoneDisplay}
               </p>
             </div>
 

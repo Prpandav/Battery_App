@@ -1,21 +1,25 @@
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+"use strict";
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const { ADMIN_ROLES } = require("../constants");
+const { emailRegex } = require("../utils/validators");
 
 const adminSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: [true, 'Name is required'],
+      required: [true, "Name is required"],
       trim: true,
+      maxlength: 100,
     },
     email: {
       type: String,
-      required: [true, 'Email is required'],
+      required: [true, "Email is required"],
       unique: true,
       lowercase: true,
       trim: true,
+      maxlength: 254,
       validate: {
         validator: (v) => emailRegex.test(v),
         message: (props) => `${props.value} is not a valid email address!`,
@@ -23,13 +27,13 @@ const adminSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
-      required: [true, 'Password is required'],
-      select: false, // never returned in queries by default
+      required: [true, "Password is required"],
+      select: false,
     },
     role: {
       type: String,
-      enum: ['admin', 'superadmin'],
-      default: 'admin',
+      enum: ADMIN_ROLES,
+      default: "admin",
     },
     lastLogin: {
       type: Date,
@@ -38,26 +42,30 @@ const adminSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
+    failedLoginAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+    lockUntil: {
+      type: Date,
+      default: null,
+      select: false,
+    },
   },
   { timestamps: true },
 );
 
-// ─── Instance Methods ─────────────────────────────────────────────────────────
-
-/**
- * Compare a plain-text password against the stored hash
- */
 adminSchema.methods.comparePassword = async function (plainPassword) {
   return bcrypt.compare(plainPassword, this.passwordHash);
 };
 
-// ─── Static Methods ───────────────────────────────────────────────────────────
-
-/**
- * Hash a plain password (use before saving)
- */
 adminSchema.statics.hashPassword = async function (plainPassword) {
   return bcrypt.hash(plainPassword, 12);
 };
 
-module.exports = mongoose.model('Admin', adminSchema);
+module.exports = mongoose.model("Admin", adminSchema);

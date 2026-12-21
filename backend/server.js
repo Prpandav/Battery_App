@@ -5,98 +5,78 @@ const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
 const helmet = require("helmet");
-const { rateLimit } = require("express-rate-limit");
 const cookieParser = require("cookie-parser");
+const mongoose = require("mongoose");
+const { getEnv, validateEnv } = require("./src/config/env");
 const connectDB = require("./src/utils/db");
 const mongoSanitize = require("./src/middleware/mongoSanitize");
+const verifyCookieCsrfOrigin = require("./src/middleware/csrfOrigin");
 const errorHandler = require("./src/middleware/errorHandler");
-const { inquiryRateLimiter } = require("./src/middleware/rateLimiter");
+const { globalLimiter, inquiryRateLimiter } = require("./src/middleware/rateLimiter");
 const productRoutes = require("./src/routes/productRoutes");
 const inquiryRoutes = require("./src/routes/inquiryRoutes");
 const authRoutes = require("./src/routes/authRoutes");
 const adminRoutes = require("./src/routes/adminRoutes");
 
-// ─── Config ───────────────────────────────────────────────────────────────────
-const PORT = process.env.PORT || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
-const IS_PROD = process.env.NODE_ENV === "production";
-
-// ─── App ──────────────────────────────────────────────────────────────────────
 const app = express();
 
-// Trust the first proxy hop (required on Render / any cloud reverse proxy).
-// Without this, express-rate-limit cannot read the real client IP from
-// X-Forwarded-For and throws ERR_ERL_UNEXPECTED_X_FORWARDED_FOR.
+// Trust first proxy hop (required on Render for accurate client IPs in express-rate-limit).
 app.set("trust proxy", 1);
 
 // ─── Security headers ─────────────────────────────────────────────────────────
 app.use(helmet());
 
-// ─── Request logging ──────────────────────────────────────────────────────────
-// 'combined' (Apache format) is standard for production log aggregators.
-// 'dev' is colorised and concise — only used locally.
-app.use(morgan(IS_PROD ? "combined" : "dev"));
+// ─── Request logging (query strings stripped in prod error logs) ──────────────
+app.use(morgan(getEnv().IS_PROD ? "combined" : "dev"));
 
 // ─── Global API rate limiter ──────────────────────────────────────────────────
-// 200 requests per 15 min per IP across all /api/* routes.
-const globalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 200,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many requests. Please try again later.",
-  },
-});
 app.use("/api", globalLimiter);
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
-const allowedOrigins = IS_PROD
-  ? [CLIENT_URL]
-  : [CLIENT_URL, "http://localhost:5173"];
-
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow server-to-server requests (no Origin header) and listed origins.
-      if (!origin || allowedOrigins.includes(origin)) {
+      const { ALLOWED_ORIGINS } = getEnv();
+      if (!origin || ALLOWED_ORIGINS.includes(origin)) {
         return callback(null, true);
       }
-      callback(new Error(`CORS: origin "${origin}" is not allowed`), false);
+      const err = new Error("CORS: Origin not allowed");
+      err.statusCode = 403;
+      return callback(err, false);
     },
     credentials: true,
   }),
 );
 
-// ─── Body parsers ─────────────────────────────────────────────────────────────
-app.use(express.json({ limit: "10mb" }));
+// ─── Body parsers (tight global JSON cap; image uploads use Multer) ───────────
+app.use(express.json({ limit: "100kb" }));
 app.use(
-  express.urlencoded({ extended: true, limit: "100kb", parameterLimit: 100 }),
+  express.urlencoded({ extended: true, limit: "50kb", parameterLimit: 50 }),
 );
 
-// ─── Cookie & sanitisation ────────────────────────────────────────────────────
+// ─── Cookies, CSRF origin check & NoSQL sanitization ──────────────────────────
 app.use(cookieParser());
-app.use(mongoSanitize); // prevent NoSQL injection via req.body / req.query
+app.use(verifyCookieCsrfOrigin);
+app.use(mongoSanitize);
 
 // ─── Utility routes ───────────────────────────────────────────────────────────
-
-// Health check — used by Render's uptime monitoring and external ping services.
 app.get("/health", (_req, res) => {
-  res.json({ status: "ok", timestamp: new Date().toISOString() });
+  const dbConnected = mongoose.connection.readyState === 1;
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? "ok" : "degraded",
+    db: dbConnected ? "connected" : "disconnected",
+    timestamp: new Date().toISOString(),
+  });
 });
 
-// Root info route — prevents 404 noise from browsers / crawlers hitting the API URL.
 app.get("/", (_req, res) => {
   res.json({
     name: "DEV Lithium Battery — API",
     version: "1.0.0",
     status: "running",
-    docs: "/api/v1",
   });
 });
 
-// Silence browser favicon requests on the API domain.
 app.get("/favicon.ico", (_req, res) => res.sendStatus(204));
 
 // ─── API routes ───────────────────────────────────────────────────────────────
@@ -113,14 +93,45 @@ app.use((_req, res) => {
 // ─── Global error handler ─────────────────────────────────────────────────────
 app.use(errorHandler);
 
-// ─── Start ────────────────────────────────────────────────────────────────────
+// ─── Start & graceful shutdown ────────────────────────────────────────────────
+let server;
+
+const shutdown = async (signal) => {
+  console.log(`\nReceived ${signal}. Shutting down gracefully...`);
+  if (server) {
+    server.close(async () => {
+      try {
+        await mongoose.disconnect();
+      } catch (err) {
+        console.error("Error disconnecting MongoDB:", err.message);
+      }
+      process.exit(0);
+    });
+    // Force exit if connections hang longer than 10s
+    setTimeout(() => process.exit(1), 10_000).unref();
+  } else {
+    process.exit(0);
+  }
+};
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("unhandledRejection", (reason) => {
+  console.error("[FATAL] Unhandled rejection:", reason instanceof Error ? reason.message : reason);
+});
+process.on("uncaughtException", (err) => {
+  console.error("[FATAL] Uncaught exception:", err.message);
+  process.exit(1);
+});
+
 const start = async () => {
   try {
+    const env = validateEnv();
     await connectDB();
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
-      console.log(`Environment : ${process.env.NODE_ENV || "development"}`);
-      console.log(`CORS origin : ${allowedOrigins.join(", ")}`);
+    server = app.listen(env.PORT, () => {
+      console.log(`Server running on http://localhost:${env.PORT}`);
+      console.log(`Environment : ${env.NODE_ENV}`);
+      console.log(`CORS origins: ${env.ALLOWED_ORIGINS.join(", ")}`);
     });
   } catch (err) {
     console.error("Failed to start server:", err.message);
@@ -128,4 +139,8 @@ const start = async () => {
   }
 };
 
-start();
+if (require.main === module) {
+  start();
+}
+
+module.exports = app;

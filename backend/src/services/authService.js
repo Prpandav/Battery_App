@@ -1,68 +1,94 @@
-const Admin = require('../models/Admin');
-const { signToken } = require('../utils/jwt');
+"use strict";
+
+const Admin = require("../models/Admin");
+const { signToken } = require("../utils/jwt");
+const { AUTH_LOCK_MAX_ATTEMPTS, AUTH_LOCK_DURATION_MS } = require("../constants");
+
+const sanitizeAdmin = (adminDoc) => {
+  const obj = typeof adminDoc.toObject === "function" ? adminDoc.toObject() : { ...adminDoc };
+  delete obj.passwordHash;
+  delete obj.failedLoginAttempts;
+  delete obj.lockUntil;
+  return obj;
+};
 
 /**
- * Login an admin — validates credentials and returns a signed JWT
- * @param {string} email
- * @param {string} password
- * @returns {{ token: string, admin: object }}
+ * Login an admin with brute-force lockout protection and tokenVersion embedding.
  */
 const login = async (email, password) => {
-  // Must explicitly select passwordHash since it's hidden by default
-  const admin = await Admin.findOne({ email: email.toLowerCase() }).select('+passwordHash +isActive');
+  const admin = await Admin.findOne({ email: email.toLowerCase() }).select(
+    "+passwordHash +failedLoginAttempts +lockUntil",
+  );
 
   if (!admin || !admin.isActive) {
-    throw Object.assign(new Error('Invalid email or password'), { statusCode: 401 });
+    throw Object.assign(new Error("Invalid email or password"), { statusCode: 401 });
+  }
+
+  if (admin.lockUntil && admin.lockUntil.getTime() > Date.now()) {
+    const minutesLeft = Math.ceil((admin.lockUntil.getTime() - Date.now()) / 60000);
+    throw Object.assign(
+      new Error(`Account temporarily locked. Try again in ${minutesLeft} minute(s).`),
+      { statusCode: 423 },
+    );
   }
 
   const isMatch = await admin.comparePassword(password);
   if (!isMatch) {
-    throw Object.assign(new Error('Invalid email or password'), { statusCode: 401 });
+    const attempts = (admin.failedLoginAttempts || 0) + 1;
+    admin.failedLoginAttempts = attempts;
+    if (attempts >= AUTH_LOCK_MAX_ATTEMPTS) {
+      admin.lockUntil = new Date(Date.now() + AUTH_LOCK_DURATION_MS);
+    }
+    await admin.save({ validateBeforeSave: false });
+
+    throw Object.assign(new Error("Invalid email or password"), { statusCode: 401 });
   }
 
-  // Update lastLogin timestamp
+  admin.failedLoginAttempts = 0;
+  admin.lockUntil = null;
   admin.lastLogin = new Date();
   await admin.save({ validateBeforeSave: false });
 
-  const token = signToken({ id: admin._id, email: admin.email, role: admin.role });
+  const token = signToken({
+    id: admin._id.toString(),
+    email: admin.email,
+    role: admin.role,
+    tv: admin.tokenVersion || 0,
+  });
 
-  // Return safe admin object (no passwordHash)
-  const adminObj = admin.toObject();
-  delete adminObj.passwordHash;
-
-  return { token, admin: adminObj };
+  return { token, admin: sanitizeAdmin(admin) };
 };
 
 /**
- * Create the first (super)admin — only allowed when no admin exists
- * @param {{ name, email, password }} data
- * @returns {object} Created admin
+ * Revoke all active JWTs for an admin by incrementing tokenVersion.
+ */
+const revokeSession = async (adminId) => {
+  await Admin.findByIdAndUpdate(adminId, { $inc: { tokenVersion: 1 } });
+};
+
+/**
+ * Create the first superadmin — only allowed when no admin exists in DB.
  */
 const createFirstAdmin = async ({ name, email, password }) => {
   const existingCount = await Admin.countDocuments();
   if (existingCount > 0) {
-    throw Object.assign(new Error('Setup already complete. An admin already exists.'), {
+    throw Object.assign(new Error("Setup already complete. An admin already exists."), {
       statusCode: 403,
     });
   }
 
   const passwordHash = await Admin.hashPassword(password);
-  const admin = await Admin.create({ name, email, passwordHash, role: 'superadmin' });
-
-  const adminObj = admin.toObject();
-  delete adminObj.passwordHash;
-  return adminObj;
+  const admin = await Admin.create({ name, email, passwordHash, role: "superadmin" });
+  return sanitizeAdmin(admin);
 };
 
 /**
- * Get admin by ID (safe — no passwordHash)
- * @param {string} id
- * @returns {object} Admin document
+ * Get admin profile by ID.
  */
 const getAdminById = async (id) => {
   const admin = await Admin.findById(id);
-  if (!admin) throw Object.assign(new Error('Admin not found'), { statusCode: 404 });
-  return admin.toObject();
+  if (!admin) throw Object.assign(new Error("Admin not found"), { statusCode: 404 });
+  return sanitizeAdmin(admin);
 };
 
-module.exports = { login, createFirstAdmin, getAdminById };
+module.exports = { login, revokeSession, createFirstAdmin, getAdminById };

@@ -1,18 +1,57 @@
-const rateLimit = require('express-rate-limit');
+"use strict";
 
-/**
- * Rate limiter for public inquiries to prevent DDoS / database spam.
- * Limits submissions to 5 requests per 15 minutes per IP address.
- */
-const inquiryRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // Limit each IP to 5 submissions per windowMs
-  message: {
-    success: false,
-    message: 'Too many requests from this IP. Please try again after 15 minutes.',
-  },
-  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
-  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+const { rateLimit } = require("express-rate-limit");
+
+const createLimiter = ({ windowMs, limit, message, skipSuccessfulRequests = false }) =>
+  rateLimit({
+    windowMs,
+    limit,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    skipSuccessfulRequests,
+    message: { success: false, message },
+  });
+
+/** Global limiter across all /api/* routes (200 req / 15 min per IP) */
+const globalLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 200,
+  message: "Too many requests. Please try again later.",
 });
 
-module.exports = { inquiryRateLimiter };
+/** Public inquiry submission limiter (5 submissions / 15 min per IP) */
+const inquiryRateLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: "Too many submissions from this IP. Please try again after 15 minutes.",
+});
+
+/** Strict login brute-force limiter (10 failed attempts / 15 min per IP) */
+const authRateLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: "Too many login attempts. Please try again after 15 minutes.",
+});
+
+/** Strict one-time setup limiter (5 requests / hour per IP) */
+const setupRateLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: "Too many setup attempts. Please try again later.",
+});
+
+/** Image upload limiter (20 uploads / 15 min per IP) */
+const uploadRateLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: "Too many upload requests. Please wait a few minutes.",
+});
+
+module.exports = {
+  globalLimiter,
+  inquiryRateLimiter,
+  authRateLimiter,
+  setupRateLimiter,
+  uploadRateLimiter,
+};

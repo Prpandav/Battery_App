@@ -1,7 +1,21 @@
-const Inquiry = require('../models/Inquiry');
+"use strict";
+
+const Inquiry = require("../models/Inquiry");
+const { INQUIRY_STATUSES } = require("../constants");
+const { clampPagination, neutralizeCsvCell } = require("../utils/validators");
 
 /**
- * Submit any type of inquiry
+ * Shared filter builder for inquiry listing and CSV export.
+ */
+const buildInquiryFilter = ({ type, status } = {}) => {
+  const query = {};
+  if (type) query.type = type;
+  if (status) query.status = status;
+  return query;
+};
+
+/**
+ * Submit any type of public inquiry (payload validated via Zod before calling).
  */
 const submitInquiry = async ({ type, name, email, phone, ...rest }) => {
   const inquiry = new Inquiry({ type, name, email, phone, data: rest });
@@ -10,42 +24,89 @@ const submitInquiry = async ({ type, name, email, phone, ...rest }) => {
 };
 
 /**
- * Get all inquiries (admin)
+ * Get paginated inquiries (admin).
  */
-const getAllInquiries = async ({ type, status, page = 1, limit = 20 }) => {
-  const query = {};
-  if (type) query.type = type;
-  if (status) query.status = status;
+const getAllInquiries = async ({ type, status, page, limit }) => {
+  const query = buildInquiryFilter({ type, status });
+  const { page: safePage, limit: safeLimit } = clampPagination(page, limit, 20, 100);
+  const skip = (safePage - 1) * safeLimit;
 
-  const skip = (page - 1) * limit;
   const [data, total] = await Promise.all([
-    Inquiry.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Inquiry.find(query).sort({ createdAt: -1 }).skip(skip).limit(safeLimit).lean(),
     Inquiry.countDocuments(query),
   ]);
 
-  return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+  return {
+    data,
+    total,
+    page: safePage,
+    limit: safeLimit,
+    totalPages: Math.ceil(total / safeLimit),
+  };
 };
 
 /**
- * Get a single inquiry by ID (admin)
- * @param {string} id - MongoDB ObjectId
+ * Stream filtered inquiries as RFC 4180 CSV with formula-injection protection.
+ */
+const streamInquiriesCsv = async (res, filters = {}) => {
+  const query = buildInquiryFilter(filters);
+  const cursor = Inquiry.find(query).sort({ createdAt: -1 }).lean().cursor();
+
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="inquiries-export.csv"');
+  res.write("ID,Date,Type,Status,Name,Email,Phone,Custom Details\n");
+
+  for await (const inq of cursor) {
+    const id = inq._id.toString();
+    const date = inq.createdAt ? new Date(inq.createdAt).toISOString() : "";
+    let dataDetails = "";
+    if (inq.data && typeof inq.data === "object") {
+      dataDetails = Object.entries(inq.data)
+        .map(([k, v]) => {
+          const label = k
+            .replace(/([A-Z])/g, " $1")
+            .replace(/^./, (c) => c.toUpperCase())
+            .trim();
+          const rawVal = String(v ?? "").replace(/\0/g, "");
+          const safeVal = /^[=+\-@\t\r]/.test(rawVal) ? `'${rawVal}` : rawVal;
+          return `${label}: ${safeVal}`;
+        })
+        .join("\n");
+    }
+
+    const row = [
+      neutralizeCsvCell(id),
+      neutralizeCsvCell(date),
+      neutralizeCsvCell(inq.type || ""),
+      neutralizeCsvCell(inq.status || ""),
+      neutralizeCsvCell(inq.name || ""),
+      neutralizeCsvCell(inq.email || ""),
+      neutralizeCsvCell(inq.phone || ""),
+      neutralizeCsvCell(dataDetails),
+    ].join(",");
+
+    res.write(`${row}\n`);
+  }
+
+  res.end();
+};
+
+/**
+ * Get a single inquiry by ID (admin).
  */
 const getInquiryById = async (id) => {
   const inquiry = await Inquiry.findById(id).lean();
-  if (!inquiry) throw Object.assign(new Error('Inquiry not found'), { statusCode: 404 });
+  if (!inquiry) throw Object.assign(new Error("Inquiry not found"), { statusCode: 404 });
   return inquiry;
 };
 
 /**
- * Update the status of an inquiry (admin)
- * @param {string} id - MongoDB ObjectId
- * @param {string} status - 'new' | 'in-progress' | 'resolved'
+ * Update the status of an inquiry (admin).
  */
 const updateInquiryStatus = async (id, status) => {
-  const allowed = ['new', 'in-progress', 'resolved'];
-  if (!allowed.includes(status)) {
+  if (!INQUIRY_STATUSES.includes(status)) {
     throw Object.assign(
-      new Error(`Invalid status. Must be one of: ${allowed.join(', ')}`),
+      new Error(`Invalid status. Must be one of: ${INQUIRY_STATUSES.join(", ")}`),
       { statusCode: 400 },
     );
   }
@@ -54,8 +115,14 @@ const updateInquiryStatus = async (id, status) => {
     { $set: { status } },
     { new: true, runValidators: true },
   ).lean();
-  if (!inquiry) throw Object.assign(new Error('Inquiry not found'), { statusCode: 404 });
+  if (!inquiry) throw Object.assign(new Error("Inquiry not found"), { statusCode: 404 });
   return inquiry;
 };
 
-module.exports = { submitInquiry, getAllInquiries, getInquiryById, updateInquiryStatus };
+module.exports = {
+  submitInquiry,
+  getAllInquiries,
+  streamInquiriesCsv,
+  getInquiryById,
+  updateInquiryStatus,
+};

@@ -1,34 +1,39 @@
-const jwt = require('jsonwebtoken');
+"use strict";
 
-const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
-
-if (!JWT_SECRET || JWT_SECRET === "230bb77f8effa89ba0fdfdb166ae2a84") {
-  console.error(
-    "CRITICAL ERROR: JWT_SECRET is not configured or is set to the default placeholder!",
-  );
-  process.exit(1);
-}
+const jwt = require("jsonwebtoken");
+const { getEnv } = require("../config/env");
+const { JWT_ISSUER, JWT_AUDIENCE } = require("../constants");
 
 /**
- * Sign a JWT token with the given payload
- * @param {object} payload - Data to encode (e.g. { id, email, role })
- * @returns {string} Signed JWT string
+ * Sign a JWT token with pinned algorithm, issuer, and audience.
+ * Includes tokenVersion (`tv`) for server-side logout/revocation.
  */
 const signToken = (payload) => {
-  if (!JWT_SECRET) throw new Error('JWT_SECRET is not configured');
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  const { JWT_SECRET, JWT_EXPIRES_IN } = getEnv();
+  if (!JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+  return jwt.sign(payload, JWT_SECRET, {
+    algorithm: "HS256",
+    expiresIn: JWT_EXPIRES_IN,
+    issuer: JWT_ISSUER,
+    audience: JWT_AUDIENCE,
+  });
 };
 
 /**
- * Verify and decode a JWT token
- * @param {string} token - JWT string
- * @returns {object} Decoded payload
- * @throws {Error} If token is invalid or expired
+ * Verify and decode a JWT token with strict algorithm, issuer, and audience checks.
  */
 const verifyToken = (token) => {
-  if (!JWT_SECRET) throw new Error('JWT_SECRET is not configured');
-  return jwt.verify(token, JWT_SECRET);
+  const { JWT_SECRET } = getEnv();
+  if (!JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+  return jwt.verify(token, JWT_SECRET, {
+    algorithms: ["HS256"],
+    issuer: JWT_ISSUER,
+    audience: JWT_AUDIENCE,
+  });
 };
 
 module.exports = { signToken, verifyToken };

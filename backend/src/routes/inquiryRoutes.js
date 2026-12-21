@@ -1,13 +1,23 @@
-const express = require('express');
-const { submitContact, submitPartner, submitCustomBuild } = require('../controllers/inquiryController');
+"use strict";
+
+const express = require("express");
+const {
+  submitContact,
+  submitPartner,
+  submitCustomBuild,
+} = require("../controllers/inquiryController");
+const validate = require("../middleware/validate");
+const {
+  contactInquirySchema,
+  partnerInquirySchema,
+  customBuildInquirySchema,
+} = require("../utils/validators");
 
 const router = express.Router();
 
-// Rate limiting for inquiry routes is applied globally in server.js via:
-//   app.use("/api/v1", inquiryRateLimiter, inquiryRoutes)
-// Do NOT apply inquiryRateLimiter here again — it would run twice per request.
-router.post('/contact', submitContact);
-router.post('/partner', submitPartner);
-router.post('/custom-build', submitCustomBuild);
+// inquiryRateLimiter is mounted in server.js before this router.
+router.post("/contact", validate(contactInquirySchema), submitContact);
+router.post("/partner", validate(partnerInquirySchema), submitPartner);
+router.post("/custom-build", validate(customBuildInquirySchema), submitCustomBuild);
 
 module.exports = router;

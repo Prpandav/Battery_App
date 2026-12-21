@@ -1,43 +1,57 @@
-const mongoose = require('mongoose');
+"use strict";
 
-const specSchema = new mongoose.Schema({
-  chemistry: { type: String, required: true },
-  nominalVoltage: { type: String, required: true },
-  capacity: { type: String, required: true },
-  energy: { type: String, required: true },
-  cycleLife: { type: String, required: true },
-  weight: { type: String, required: true },
-  dimensions: { type: String, required: true },
-}, { _id: false });
+const mongoose = require("mongoose");
+const { PRODUCT_CATEGORIES } = require("../constants");
 
-const bmsFeatureSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  description: { type: String, required: true },
-}, { _id: false });
-
-const productSchema = new mongoose.Schema({
-  name: { type: String, required: true, trim: true },
-  slug: { type: String, required: true, unique: true, lowercase: true },
-  tagline: { type: String, required: true },
-  description: { type: String, required: true },
-  category: {
-    type: String,
-    required: true,
-    enum: ['ebike', 'sprayer', 'inverter', 'solar', 'custom'],
+const specSchema = new mongoose.Schema(
+  {
+    chemistry: { type: String, required: true, trim: true, maxlength: 60 },
+    nominalVoltage: { type: String, required: true, trim: true, maxlength: 40 },
+    capacity: { type: String, required: true, trim: true, maxlength: 40 },
+    energy: { type: String, required: true, trim: true, maxlength: 40 },
+    cycleLife: { type: String, required: true, trim: true, maxlength: 60 },
+    weight: { type: String, required: true, trim: true, maxlength: 40 },
+    dimensions: { type: String, required: true, trim: true, maxlength: 80 },
   },
-  price: { type: Number },
-  imageUrl: { type: String },
-  images: { type: [String], default: [] },
-  specs: { type: specSchema, required: true },
-  bmsFeatures: { type: [bmsFeatureSchema], default: [] },
-  applications: { type: [String], default: [] },
-  relatedProducts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
-  inStock: { type: Boolean, default: true },
-  isWholesaleOnly: { type: Boolean, default: false },
-  warrantyMonths: { type: Number, default: null },
-}, { timestamps: true });
+  { _id: false },
+);
+
+const bmsFeatureSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 100 },
+    description: { type: String, default: "", trim: true, maxlength: 300 },
+  },
+  { _id: false },
+);
+
+const productSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 150 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 150 },
+    tagline: { type: String, required: true, trim: true, maxlength: 200 },
+    description: { type: String, required: true, trim: true, maxlength: 3000 },
+    category: {
+      type: String,
+      required: true,
+      enum: PRODUCT_CATEGORIES,
+    },
+    price: { type: Number, min: 0 },
+    imageUrl: { type: String, trim: true, maxlength: 500 },
+    images: { type: [String], default: [] },
+    specs: { type: specSchema, required: true },
+    bmsFeatures: { type: [bmsFeatureSchema], default: [] },
+    applications: { type: [String], default: [] },
+    // Retained for backward compatibility with existing MongoDB documents (no longer populated)
+    relatedProducts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
+    inStock: { type: Boolean, default: true },
+    isWholesaleOnly: { type: Boolean, default: false },
+    warrantyMonths: { type: Number, default: null, min: 0 },
+  },
+  { timestamps: true },
+);
 
 productSchema.index({ category: 1 });
-productSchema.index({ name: 'text', tagline: 'text', description: 'text' });
+productSchema.index({ createdAt: -1 });
+productSchema.index({ name: "text", tagline: "text", description: "text" });
 
-module.exports = mongoose.model('Product', productSchema);
+module.exports = mongoose.model("Product", productSchema);

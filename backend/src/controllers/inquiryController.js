@@ -1,5 +1,6 @@
-const inquiryService = require('../services/inquiryService');
-const { emailRegex } = require('../utils/validators');
+"use strict";
+
+const inquiryService = require("../services/inquiryService");
 
 /**
  * POST /api/v1/contact
@@ -7,14 +8,19 @@ const { emailRegex } = require('../utils/validators');
 const submitContact = async (req, res, next) => {
   try {
     const { name, email, phone, subject, message } = req.body;
-    if (!name || !email || !subject || !message) {
-      return res.status(400).json({ success: false, message: 'Required fields missing' });
-    }
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ success: false, message: 'Invalid email format' });
-    }
-    await inquiryService.submitInquiry({ type: 'contact', name, email, phone, subject, message });
-    res.status(201).json({ success: true, data: null, message: 'Message sent successfully' });
+    await inquiryService.submitInquiry({
+      type: "contact",
+      name,
+      email,
+      phone,
+      subject,
+      message,
+    });
+    return res.status(201).json({
+      success: true,
+      data: null,
+      message: "Message sent successfully",
+    });
   } catch (err) {
     next(err);
   }
@@ -25,15 +31,17 @@ const submitContact = async (req, res, next) => {
  */
 const submitPartner = async (req, res, next) => {
   try {
-    const { companyName, contactName, email, phone, annualVolume, productInterest, message } = req.body;
-    if (!companyName || !contactName || !email || !phone) {
-      return res.status(400).json({ success: false, message: 'Required fields missing' });
-    }
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ success: false, message: 'Invalid email format' });
-    }
+    const {
+      companyName,
+      contactName,
+      email,
+      phone,
+      annualVolume,
+      productInterest,
+      message,
+    } = req.body;
     await inquiryService.submitInquiry({
-      type: 'partner',
+      type: "partner",
       name: contactName,
       email,
       phone,
@@ -42,7 +50,11 @@ const submitPartner = async (req, res, next) => {
       productInterest,
       message,
     });
-    res.status(201).json({ success: true, data: null, message: 'Application submitted successfully' });
+    return res.status(201).json({
+      success: true,
+      data: null,
+      message: "Application submitted successfully",
+    });
   } catch (err) {
     next(err);
   }
@@ -53,15 +65,19 @@ const submitPartner = async (req, res, next) => {
  */
 const submitCustomBuild = async (req, res, next) => {
   try {
-    const { name, email, phone, voltage, capacity, chemistry, application, quantity, additionalRequirements } = req.body;
-    if (!name || !email || !voltage || !capacity || !application) {
-      return res.status(400).json({ success: false, message: 'Required fields missing' });
-    }
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ success: false, message: 'Invalid email format' });
-    }
+    const {
+      name,
+      email,
+      phone,
+      voltage,
+      capacity,
+      chemistry,
+      application,
+      quantity,
+      additionalRequirements,
+    } = req.body;
     await inquiryService.submitInquiry({
-      type: 'custom-build',
+      type: "custom-build",
       name,
       email,
       phone,
@@ -72,7 +88,11 @@ const submitCustomBuild = async (req, res, next) => {
       quantity,
       additionalRequirements,
     });
-    res.status(201).json({ success: true, data: null, message: 'Specification submitted successfully' });
+    return res.status(201).json({
+      success: true,
+      data: null,
+      message: "Specification submitted successfully",
+    });
   } catch (err) {
     next(err);
   }
